@@ -36,8 +36,8 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /1,19 milhões/);
   assert.match(html, /8,5%/);
   assert.match(html, /Mapa de São Paulo, Guarulhos e São Bernardo do Campo/);
-  assert.match(html, /href="mailto:matesia@matesia\.com\.br"/);
-  assert.match(html, /Contato · matesia@matesia\.com\.br/);
+  assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
+  assert.match(html, /Contato · contato@matesia\.com\.br/);
   assert.doesNotMatch(html, /entrar|login|sign in|codex-preview/i);
 });
 

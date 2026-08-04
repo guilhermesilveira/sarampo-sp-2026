@@ -281,7 +281,7 @@ export default function Home() {
         </div>
         <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 4 de agosto de 2026</p>
         <div className="footer-actions">
-          <a className="button secondary footer-contact" href="mailto:matesia@matesia.com.br">Contato · matesia@matesia.com.br</a>
+          <a className="button secondary footer-contact" href="mailto:contato@matesia.com.br">Contato · contato@matesia.com.br</a>
           <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>
         </div>
       </footer>
