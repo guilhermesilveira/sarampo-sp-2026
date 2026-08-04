@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ModelExplorer } from "./ModelExplorer";
+import { SpreadHero } from "./SpreadHero";
 
 export const metadata: Metadata = {
   title: "Imunidade em números — Sarampo em São Paulo",
@@ -50,6 +51,13 @@ const sources = [
     note: "Referência usada no modelo: 93% com uma dose e 97% com duas.",
     href: "https://www.cdc.gov/measles/hcp/vaccine-considerations/index.html",
   },
+  {
+    agency: "IBGE",
+    date: "malha oficial",
+    title: "Geometria territorial do estado de São Paulo",
+    note: "Malha usada apenas para desenhar o contorno do mapa; não contém projeção epidemiológica.",
+    href: "https://servicodados.ibge.gov.br/api/v3/malhas/estados/35?formato=application/vnd.geo+json&qualidade=minima",
+  },
 ];
 
 function ExternalArrow() {
@@ -65,35 +73,17 @@ export default function Home() {
           <span>imunidade<br />em números</span>
         </a>
         <nav aria-label="Navegação principal">
+          <a href="#inicio">Mapa</a>
           <a href="#calculo">O cálculo</a>
           <a href="#fontes">Fontes</a>
           <a href="#metodo">Método</a>
         </nav>
       </header>
 
-      <section className="hero" id="inicio">
-        <div className="eyebrow"><span /> São Paulo · corte em 4 ago 2026</div>
-        <h1>Sarampo em São Paulo,<br /><em>sem achismo.</em></h1>
-        <p className="hero-copy">
-          Dados publicados por órgãos de saúde, contas abertas e hipóteses explícitas para
-          entender como a cobertura vacinal altera o espaço de circulação do vírus.
-        </p>
-        <div className="hero-actions">
-          <a className="button primary" href="#calculo">Explorar os cálculos <span>↓</span></a>
-          <a className="button secondary" href="#fontes">Ver as fontes <ExternalArrow /></a>
-        </div>
-
-        <div className="scope-note">
-          <span className="scope-icon" aria-hidden="true">≠</span>
-          <div>
-            <strong>Este site não oferece orientação médica.</strong>
-            <p>Não é previsão oficial, diagnóstico, prescrição ou recomendação individual. É uma leitura matemática, independente e reproduzível de dados públicos.</p>
-          </div>
-        </div>
-      </section>
+      <SpreadHero />
 
       <section className="snapshot section-shell" aria-labelledby="snapshot-title">
-        <div className="section-kicker">01 · A fotografia dos dados</div>
+        <div className="section-kicker">02 · A fotografia dos dados</div>
         <div className="section-heading-row">
           <h2 id="snapshot-title">O que era público<br />na data de corte</h2>
           <p>O número muda com a investigação. Por isso, cada dado abaixo informa a data e abre a publicação de origem.</p>
@@ -128,7 +118,7 @@ export default function Home() {
 
       <section className="calculation-section" id="calculo">
         <div className="section-shell">
-          <div className="section-kicker light">02 · Do dado ao cálculo</div>
+          <div className="section-kicker light">03 · Do dado ao cálculo</div>
           <div className="section-heading-row light-heading">
             <h2>Uma conta que<br />você pode refazer.</h2>
             <p>O modelo transforma cobertura em imunidade estimada e, depois, em potencial de transmissão. Mude qualquer premissa e veja o resultado responder.</p>
@@ -138,7 +128,7 @@ export default function Home() {
       </section>
 
       <section className="campaign section-shell" aria-labelledby="campaign-title">
-        <div className="section-kicker">03 · Por que cada dose importa</div>
+        <div className="section-kicker">04 · Por que cada dose importa</div>
         <div className="section-heading-row">
           <h2 id="campaign-title">Cobertura média<br />não conta tudo.</h2>
           <p>Uma média municipal pode esconder bairros, escolas e redes de contato com cobertura bem menor. É nesses agrupamentos que a transmissão encontra espaço.</p>
@@ -188,7 +178,7 @@ export default function Home() {
 
       <section className="sources-section" id="fontes">
         <div className="section-shell">
-          <div className="section-kicker">04 · Fontes abertas</div>
+          <div className="section-kicker">05 · Fontes abertas</div>
           <div className="section-heading-row">
             <h2>Não confie no site.<br /><em>Confira a fonte.</em></h2>
             <p>Cada link leva à publicação que sustenta os dados ou parâmetros. As páginas oficiais continuam sendo a referência para qualquer atualização.</p>
@@ -219,11 +209,31 @@ export default function Home() {
       </section>
 
       <section className="method section-shell" id="metodo">
-        <div className="section-kicker">05 · Método e limites</div>
+        <div className="section-kicker">06 · Método e limites</div>
         <div className="section-heading-row">
           <h2>O que esta conta<br />consegue — e não consegue.</h2>
           <p>Transparência não torna um modelo perfeito. Torna possível saber onde ele pode falhar.</p>
         </div>
+
+        <div className="map-method">
+          <div>
+            <span>1</span>
+            <strong>Da cobertura à imunidade</strong>
+            <p>O mapa mantém a diferença observada de 7,16 pontos entre D1 e D2 e aplica efetividade de 93% e 97%.</p>
+          </div>
+          <div>
+            <span>2</span>
+            <strong>Da imunidade ao Re</strong>
+            <p>Re = 14 × fração suscetível. É o centro da faixa de R₀ usada no documento-base.</p>
+          </div>
+          <div>
+            <span>3</span>
+            <strong>Do Re à cor</strong>
+            <p>O índice visual normaliza Re entre 0,6 e 3,0. A: Re&lt;1; B: 1–2,5; C: ≥2,5.</p>
+          </div>
+        </div>
+
+        <p className="map-method-note">Os cortes A/B/C são faixas visuais deste simulador. Eles não são as probabilidades de 55% / 30% / 15% do documento-base, que dependem de mecanismos estocásticos não simulados aqui.</p>
 
         <div className="method-grid">
           <article>
@@ -231,6 +241,7 @@ export default function Home() {
             <ul>
               <li>Combina cobertura de uma e duas doses com efetividade publicada.</li>
               <li>Estima a fração suscetível e um Re teórico para o grupo modelado.</li>
+              <li>Converte Re em um índice visual de 0 a 100 para colorir o mapa.</li>
               <li>Permite testar premissas sem esconder a fórmula.</li>
             </ul>
           </article>
@@ -238,6 +249,7 @@ export default function Home() {
             <span className="method-tag warning">O modelo não faz</span>
             <ul>
               <li>Não prevê quantos casos ocorrerão nem atribui probabilidades clínicas.</li>
+              <li>A parte vermelha do mapa não representa área ou população infectada.</li>
               <li>Não representa redes reais de contato, bairros ou resposta de bloqueio.</li>
               <li>Não substitui investigação epidemiológica nem orientação profissional.</li>
             </ul>
