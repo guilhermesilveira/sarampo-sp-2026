@@ -280,7 +280,10 @@ export default function Home() {
           <span>imunidade<br />em números</span>
         </div>
         <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 4 de agosto de 2026</p>
-        <a href="#inicio">Voltar ao topo ↑</a>
+        <div className="footer-actions">
+          <a className="button secondary footer-contact" href="mailto:matesia@matesia.com.br">Contato · matesia@matesia.com.br</a>
+          <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>
+        </div>
       </footer>
     </main>
   );
