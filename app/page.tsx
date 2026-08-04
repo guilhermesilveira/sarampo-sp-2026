@@ -3,9 +3,9 @@ import { ModelExplorer } from "./ModelExplorer";
 import { SpreadHero } from "./SpreadHero";
 
 export const metadata: Metadata = {
-  title: "Imunidade em números — Sarampo em São Paulo",
+  title: "Imunidade em números — Sarampo em três municípios de SP",
   description:
-    "Dados oficiais e cálculos transparentes para entender como a cobertura vacinal altera a circulação do sarampo em São Paulo.",
+    "Dados oficiais e cálculos transparentes para explorar a campanha contra o sarampo em São Paulo, Guarulhos e São Bernardo do Campo.",
 };
 
 const sources = [
@@ -54,16 +54,16 @@ const sources = [
   {
     agency: "IBGE",
     date: "malha oficial",
-    title: "Geometria territorial do estado de São Paulo",
-    note: "Malha usada apenas para desenhar o contorno do mapa; não contém projeção epidemiológica.",
-    href: "https://servicodados.ibge.gov.br/api/v3/malhas/estados/35?formato=application/vnd.geo+json&qualidade=minima",
+    title: "Malhas de São Paulo, Guarulhos e São Bernardo",
+    note: "Três geometrias municipais usadas apenas para desenhar o mapa; não contêm projeção epidemiológica.",
+    href: "https://servicodados.ibge.gov.br/api/docs/malhas?versao=3",
   },
   {
     agency: "IBGE",
     date: "estimativa 2025",
-    title: "População do estado de São Paulo: 46.081.801",
-    note: "Denominador usado para converter a projeção de 12 meses em número de pessoas.",
-    href: "https://www.ibge.gov.br/cidades-e-estados/sp.html",
+    title: "População combinada dos três municípios: 14.095.215",
+    note: "São Paulo 11.904.961; Guarulhos 1.349.100; São Bernardo 841.154. É o denominador do modelo.",
+    href: "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2025/variaveis/9324?localidades=N6%5B3550308,3518800,3548708%5D",
   },
 ];
 
@@ -231,7 +231,7 @@ export default function Home() {
           <div>
             <span>2</span>
             <strong>Da imunidade aos 12 meses</strong>
-            <p>Um SIR diário parte de 32 infecções, R₀ 14 e intervalo de 14 dias, sobre 46.081.801 habitantes.</p>
+            <p>Um SIR diário parte de 16 infecções, R₀ 14 e intervalo de 14 dias, sobre 14.095.215 habitantes.</p>
           </div>
           <div>
             <span>3</span>
@@ -240,13 +240,13 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="map-method-note">Esta é uma projeção teórica de mistura homogênea: extrapola a suscetibilidade estimada da capital para todo o estado e não inclui bairros, bloqueio vacinal, extinção estocástica nem mudanças de comportamento. Por isso, especialmente com baixa adesão, pode produzir números muito maiores do que os cenários operacionais do documento-base.</p>
+        <p className="map-method-note">Esta é uma projeção teórica de mistura homogênea: extrapola a mesma suscetibilidade aos habitantes de São Paulo, Guarulhos e São Bernardo do Campo e não inclui bairros, bloqueio vacinal, extinção estocástica nem mudanças de comportamento. Por isso, especialmente com baixa adesão, pode produzir números muito maiores do que os cenários operacionais do documento-base.</p>
 
         <div className="method-grid">
           <article>
             <span className="method-tag">O modelo faz</span>
             <ul>
-              <li>Combina cobertura de uma e duas doses com efetividade publicada.</li>
+              <li>Aplica a participação escolhida na campanha de dose nova à suscetibilidade inicial.</li>
               <li>Estima a fração suscetível e um Re teórico para o grupo modelado.</li>
               <li>Projeta infecções acumuladas em 365 dias com um SIR homogêneo.</li>
               <li>Converte a porcentagem populacional prevista em manchas aleatórias no mapa.</li>

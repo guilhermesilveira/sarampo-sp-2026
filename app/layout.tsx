@@ -14,20 +14,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: base,
-    title: "Imunidade em números — Sarampo em São Paulo",
-    description: "Dados oficiais e cálculos transparentes sobre cobertura vacinal e circulação do sarampo em São Paulo.",
+    title: "Imunidade em números — Sarampo em três municípios de SP",
+    description: "Dados oficiais e cálculos transparentes sobre a campanha em São Paulo, Guarulhos e São Bernardo do Campo.",
     openGraph: {
       type: "website",
       locale: "pt_BR",
       url: base,
       title: "Imunidade em números",
-      description: "Sarampo em São Paulo: dados oficiais e cálculos transparentes.",
-      images: [{ url: new URL("/og.png", base), width: 1792, height: 935, alt: "Imunidade em números — Sarampo em São Paulo" }],
+      description: "Campanha contra o sarampo em três municípios de SP: dados oficiais e cálculos transparentes.",
+      images: [{ url: new URL("/og.png", base), width: 1792, height: 935, alt: "Imunidade em números — campanha contra o sarampo" }],
     },
     twitter: {
       card: "summary_large_image",
       title: "Imunidade em números",
-      description: "Sarampo em São Paulo: dados oficiais e cálculos transparentes.",
+      description: "Campanha contra o sarampo em três municípios de SP: dados oficiais e cálculos transparentes.",
       images: [new URL("/og.png", base)],
     },
   };

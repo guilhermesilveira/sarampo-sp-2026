@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { geoContains, geoMercator, geoPath, type GeoPermissibleObjects } from "d3-geo";
-import spState from "./data/sp-state.json";
+import campaignMunicipalities from "./data/campaign-municipalities.json";
 
 const MAP_WIDTH = 760;
 const MAP_HEIGHT = 520;
 const R0 = 14;
 const BASE_IMMUNITY = 87.8;
 const BASE_SUSCEPTIBLE = 100 - BASE_IMMUNITY;
-const STATE_POPULATION = 46_081_801;
+const CAMPAIGN_POPULATION = 14_095_215;
 const CAMPAIGN_EFFECTIVENESS = 0.95;
-const INITIAL_INFECTIOUS = 32;
+const INITIAL_INFECTIOUS = 16;
 const MODEL_DAYS = 365;
 const GENERATION_DAYS = 14;
 
@@ -36,7 +36,7 @@ function formatPeople(value: number) {
 function simulateTwelveMonths(uptakePercent: number) {
   const uptake = uptakePercent / 100;
   const susceptibleShare = (BASE_SUSCEPTIBLE / 100) * (1 - uptake * CAMPAIGN_EFFECTIVENESS);
-  let susceptible = STATE_POPULATION * susceptibleShare;
+  let susceptible = CAMPAIGN_POPULATION * susceptibleShare;
   let infectious = INITIAL_INFECTIOUS;
   let cumulativeInfections = INITIAL_INFECTIOUS;
   const gamma = 1 / GENERATION_DAYS;
@@ -44,7 +44,10 @@ function simulateTwelveMonths(uptakePercent: number) {
   const timeStep = 0.25;
 
   for (let day = 0; day < MODEL_DAYS; day += timeStep) {
-    const newInfections = beta * susceptible * infectious / STATE_POPULATION * timeStep;
+    const newInfections = Math.min(
+      susceptible,
+      beta * susceptible * infectious / CAMPAIGN_POPULATION * timeStep,
+    );
     const recoveries = gamma * infectious * timeStep;
     susceptible -= newInfections;
     infectious += newInfections - recoveries;
@@ -54,7 +57,7 @@ function simulateTwelveMonths(uptakePercent: number) {
   return {
     re: R0 * susceptibleShare,
     projectedCases: Math.round(cumulativeInfections),
-    infectedPercent: cumulativeInfections / STATE_POPULATION * 100,
+    infectedPercent: cumulativeInfections / CAMPAIGN_POPULATION * 100,
   };
 }
 
@@ -73,24 +76,33 @@ export function SpreadHero() {
   const [newDoseUptake, setNewDoseUptake] = useState(0);
 
   const map = useMemo(() => {
-    const rewoundState = {
-      ...spState,
-      features: spState.features.map((feature) => ({
+    const rewoundMunicipalities = {
+      ...campaignMunicipalities,
+      features: campaignMunicipalities.features.map((feature) => ({
         ...feature,
         geometry: {
           ...feature.geometry,
-          coordinates: feature.geometry.coordinates.map((polygon) =>
-            polygon.map((ring) => [...ring].reverse()),
-          ),
+          coordinates: feature.geometry.coordinates.map((ring) => [...ring].reverse()),
         },
       })),
     };
-    const mapObject = rewoundState as unknown as GeoPermissibleObjects;
+    const mapObject = rewoundMunicipalities as unknown as GeoPermissibleObjects;
     const projection = geoMercator().fitExtent(
       [[28, 28], [MAP_WIDTH - 28, MAP_HEIGHT - 28]],
       mapObject,
     );
-    const path = geoPath(projection)(mapObject) ?? "";
+    const pathGenerator = geoPath(projection);
+    const path = pathGenerator(mapObject) ?? "";
+    const featurePaths = rewoundMunicipalities.features.map((feature) => ({
+      code: feature.properties.codarea,
+      name: feature.properties.name,
+      path: pathGenerator(feature as unknown as GeoPermissibleObjects) ?? "",
+    }));
+    const labels = [
+      { name: "Guarulhos", coordinate: [-46.45, -23.39] as [number, number] },
+      { name: "São Paulo", coordinate: [-46.68, -23.64] as [number, number] },
+      { name: "São Bernardo", coordinate: [-46.54, -23.83] as [number, number] },
+    ].map((label) => ({ ...label, point: projection(label.coordinate) ?? [0, 0] }));
     const random = seededRandom(3504);
     const cells: Array<{ x: number; y: number; radius: number; rank: number; tone: number }> = [];
     const spacing = 21;
@@ -117,7 +129,7 @@ export function SpreadHero() {
       cell.rank = (index + 0.5) / ranked.length;
     });
 
-    return { path, cells };
+    return { path, featurePaths, labels, cells };
   }, []);
 
   const result = useMemo(() => {
@@ -147,10 +159,10 @@ export function SpreadHero() {
   return (
     <section className={`spread-hero scenario-${result.key.toLowerCase()}`} id="inicio">
       <div className="spread-hero-copy">
-        <div className="eyebrow"><span /> Projeção de 12 meses · São Paulo</div>
+        <div className="eyebrow"><span /> Projeção de 12 meses · 3 municípios</div>
         <h1>Se mais pessoas tomam a nova dose,<br /><em>menos gente se infecta.</em></h1>
         <p className="hero-copy">
-          Escolha qual parcela do público de 6 meses a 59 anos participa da campanha. O mapa mostra o percentual estadual projetado após um ano.
+          Escolha qual parcela do público de 6 meses a 59 anos participa da campanha em São Paulo, Guarulhos e São Bernardo do Campo.
         </p>
 
         <div className="coverage-control">
@@ -185,18 +197,16 @@ export function SpreadHero() {
         </div>
 
         <div className="map-number">
-          <strong>{formatPercent(result.infectedPercent)}</strong>
-          <span>da população<br />infectada*</span>
+          <strong>{formatPeople(result.projectedCases)}</strong>
+          <span>pessoas infectadas*<br />em 12 meses</span>
         </div>
 
         <svg
           className="sp-map"
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           role="img"
-          aria-labelledby="sp-map-title sp-map-description"
+          aria-label={`Mapa de São Paulo, Guarulhos e São Bernardo do Campo: ${formatPercent(result.infectedPercent)} da população combinada aparece em manchas vermelhas aleatórias após 12 meses no cenário ${result.key}. As manchas não indicam bairros ou locais reais.`}
         >
-          <title id="sp-map-title">Mapa de São Paulo após 12 meses no cenário {result.key}</title>
-          <desc id="sp-map-description">{formatPercent(result.infectedPercent)} da população aparece representada por manchas vermelhas distribuídas aleatoriamente. As manchas não indicam municípios reais.</desc>
           <defs>
             <clipPath id="sp-state-clip">
               <path d={map.path} />
@@ -206,7 +216,9 @@ export function SpreadHero() {
             </pattern>
           </defs>
 
-          <path d={map.path} fill="#a8cfbf" stroke="#e6efe9" strokeWidth="3" />
+          {map.featurePaths.map((feature) => (
+            <path key={feature.code} d={feature.path} fill="#a8cfbf" stroke="#e6efe9" strokeWidth="3" />
+          ))}
           <g clipPath="url(#sp-state-clip)">
             <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#map-grid)" />
             {map.cells.map((cell, index) => (
@@ -221,19 +233,27 @@ export function SpreadHero() {
               />
             ))}
           </g>
-          <path d={map.path} fill="none" stroke="#e6efe9" strokeWidth="3" />
+          {map.featurePaths.map((feature) => (
+            <path key={`${feature.code}-outline`} d={feature.path} fill="none" stroke="#e6efe9" strokeWidth="3" />
+          ))}
+          {map.labels.map((label) => (
+            <g className="map-city-label" key={label.name} transform={`translate(${label.point[0]} ${label.point[1]})`}>
+              <circle r="3" />
+              <text y="-10">{label.name}</text>
+            </g>
+          ))}
         </svg>
 
         <div className="projection-summary" aria-live="polite">
-          <span>Previsão em 12 meses neste modelo</span>
-          <strong>{formatPeople(result.projectedCases)} pessoas</strong>
+          <span>Parcela da população combinada</span>
+          <strong>{formatPercent(result.infectedPercent)}</strong>
           <p>{result.reading}</p>
         </div>
       </div>
 
       <div className="hero-disclaimer">
         <strong>É um SIR homogêneo, não orientação médica.</strong>
-        <p>*As manchas equivalem à porcentagem estadual prevista, mas são distribuídas aleatoriamente: não apontam municípios. A projeção aplica a vulnerabilidade estimada da capital uniformemente aos 46,1 milhões de habitantes do estado e não é previsão oficial.</p>
+        <p>*As manchas equivalem à porcentagem prevista para 14.095.215 habitantes, mas são distribuídas aleatoriamente: não apontam bairros nem trajetórias reais. A projeção aplica a mesma vulnerabilidade aos três municípios e não é previsão oficial.</p>
         <a href="#metodo">Entender a fórmula ↓</a>
       </div>
     </section>

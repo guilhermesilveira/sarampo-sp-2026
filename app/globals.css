@@ -68,6 +68,9 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .map-number span { text-transform: uppercase; letter-spacing: .08em; color: #9fb2ad; font-size: 7px; line-height: 1.35; text-align: left; }
 .sp-map { position: relative; z-index: 1; display: block; width: 100%; height: auto; margin: 12px auto -8px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.18)); }
 .infection-cell { transition: opacity .3s ease; }
+.map-city-label { pointer-events: none; }
+.map-city-label circle { fill: var(--ink); stroke: var(--white); stroke-width: 2; }
+.map-city-label text { fill: var(--ink); stroke: rgba(255,255,255,.72); stroke-width: 4; paint-order: stroke; text-anchor: middle; text-transform: uppercase; letter-spacing: .08em; font-size: 9px; font-weight: 800; }
 .projection-summary { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: 5px 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.17); }
 .projection-summary span { text-transform: uppercase; letter-spacing: .1em; color: #9fb2ad; font-size: 8px; font-weight: 750; }
 .projection-summary strong { grid-row: 1 / 3; grid-column: 2; align-self: center; color: #f28b78; font-size: 25px; letter-spacing: -.04em; }
@@ -104,7 +107,7 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .section-kicker.light { color: #f28b78; border-color: rgba(255,255,255,.2); }
 .light-heading > p { color: #b8c5c1; }
 .explorer { display: grid; grid-template-columns: .85fr 1.15fr; gap: 16px; }
-.controls, .results, .formula-card { border: 1px solid rgba(255,255,255,.18); padding: 30px; }
+.controls, .results, .formula-card { min-width: 0; border: 1px solid rgba(255,255,255,.18); padding: 30px; }
 .controls { display: flex; flex-direction: column; gap: 31px; background: #203936; }
 .control-group label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-group label strong { color: #f28b78; font-size: 18px; }
@@ -213,16 +216,18 @@ footer > a { font-size: 12px; font-weight: 700; text-decoration: none; }
   .spread-hero .hero-copy { font-size: 16px; }
   .coverage-control { margin-top: 34px; }
   .map-stage { min-height: auto; padding: 20px 16px 18px; }
-  .map-number { top: 22px; right: 18px; }
-  .map-number strong { font-size: 31px; }
-  .sp-map { margin-top: 23px; }
+  .map-number { position: static; justify-content: flex-start; margin-top: 22px; text-align: left; }
+  .map-number strong { font-size: clamp(36px, 12vw, 48px); }
+  .map-number span { font-size: 8px; }
+  .sp-map { margin-top: 8px; }
   .projection-summary { grid-template-columns: 1fr; }
-  .projection-summary strong { grid-row: auto; grid-column: auto; }
+  .projection-summary strong { grid-row: auto; grid-column: auto; margin: 3px 0; font-size: 34px; }
   .hero-disclaimer { grid-template-columns: 1fr; gap: 8px; }
   .section-shell { padding: 76px 20px; }
   .section-heading-row { grid-template-columns: 1fr; gap: 25px; margin: 35px 0 42px; }
   .section-heading-row h2 { font-size: 48px; }
   .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance { grid-template-columns: 1fr; }
+  .explorer, .controls, .results, .formula-card { width: 100%; max-width: 100%; }
   .map-method > div + div { border-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
   .metric-card { min-height: 250px; }
   .data-caution { grid-template-columns: 1fr; gap: 8px; }
