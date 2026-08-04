@@ -58,6 +58,13 @@ const sources = [
     note: "Malha usada apenas para desenhar o contorno do mapa; não contém projeção epidemiológica.",
     href: "https://servicodados.ibge.gov.br/api/v3/malhas/estados/35?formato=application/vnd.geo+json&qualidade=minima",
   },
+  {
+    agency: "IBGE",
+    date: "estimativa 2025",
+    title: "População do estado de São Paulo: 46.081.801",
+    note: "Denominador usado para converter a projeção de 12 meses em número de pessoas.",
+    href: "https://www.ibge.gov.br/cidades-e-estados/sp.html",
+  },
 ];
 
 function ExternalArrow() {
@@ -223,17 +230,17 @@ export default function Home() {
           </div>
           <div>
             <span>2</span>
-            <strong>Da imunidade ao Re</strong>
-            <p>A campanha reduz os suscetíveis; depois, Re = 14 × fração suscetível.</p>
+            <strong>Da imunidade aos 12 meses</strong>
+            <p>Um SIR diário parte de 32 infecções, R₀ 14 e intervalo de 14 dias, sobre 46.081.801 habitantes.</p>
           </div>
           <div>
             <span>3</span>
-            <strong>Do Re à cor</strong>
-            <p>A faixa B vai de 40% a 100% vermelho; quando Re&lt;1, a faixa A fica entre 3% e 40%.</p>
+            <strong>Dos casos às manchas</strong>
+            <p>A porcentagem acumulada em 365 dias ativa a mesma proporção de pontos aleatórios dentro do mapa.</p>
           </div>
         </div>
 
-        <p className="map-method-note">As faixas A/B são uma tradução visual deste simulador. Elas não são as probabilidades de 55% / 30% / 15% do documento-base, que dependem de mecanismos estocásticos não simulados aqui.</p>
+        <p className="map-method-note">Esta é uma projeção teórica de mistura homogênea: extrapola a suscetibilidade estimada da capital para todo o estado e não inclui bairros, bloqueio vacinal, extinção estocástica nem mudanças de comportamento. Por isso, especialmente com baixa adesão, pode produzir números muito maiores do que os cenários operacionais do documento-base.</p>
 
         <div className="method-grid">
           <article>
@@ -241,7 +248,8 @@ export default function Home() {
             <ul>
               <li>Combina cobertura de uma e duas doses com efetividade publicada.</li>
               <li>Estima a fração suscetível e um Re teórico para o grupo modelado.</li>
-              <li>Converte Re em um índice visual de 0 a 100 para colorir o mapa.</li>
+              <li>Projeta infecções acumuladas em 365 dias com um SIR homogêneo.</li>
+              <li>Converte a porcentagem populacional prevista em manchas aleatórias no mapa.</li>
               <li>Permite testar premissas sem esconder a fórmula.</li>
             </ul>
           </article>
@@ -249,7 +257,7 @@ export default function Home() {
             <span className="method-tag warning">O modelo não faz</span>
             <ul>
               <li>Não prevê quantos casos ocorrerão nem atribui probabilidades clínicas.</li>
-              <li>A parte vermelha do mapa não representa área ou população infectada.</li>
+              <li>As manchas vermelhas não representam municípios ou trajetórias reais.</li>
               <li>Não representa redes reais de contato, bairros ou resposta de bloqueio.</li>
               <li>Não substitui investigação epidemiológica nem orientação profissional.</li>
             </ul>
