@@ -13,6 +13,7 @@ const CAMPAIGN_POPULATION = 14_095_215;
 const CAMPAIGN_EFFECTIVENESS = 0.95;
 const INITIAL_INFECTIOUS = 16;
 const MODEL_DAYS = 365;
+const CAMPAIGN_DAYS = 90;
 const GENERATION_DAYS = 14;
 
 function format(value: number, digits = 1) {
@@ -35,15 +36,23 @@ function formatPeople(value: number) {
 
 function simulateTwelveMonths(uptakePercent: number) {
   const uptake = uptakePercent / 100;
-  const susceptibleShare = (BASE_SUSCEPTIBLE / 100) * (1 - uptake * CAMPAIGN_EFFECTIVENESS);
-  let susceptible = CAMPAIGN_POPULATION * susceptibleShare;
+  const initialSusceptible = CAMPAIGN_POPULATION * (BASE_SUSCEPTIBLE / 100);
+  const plannedImmunizations = initialSusceptible * uptake * CAMPAIGN_EFFECTIVENESS;
+  const dailyImmunizations = plannedImmunizations / CAMPAIGN_DAYS;
+  let susceptible = initialSusceptible;
   let infectious = INITIAL_INFECTIOUS;
   let cumulativeInfections = INITIAL_INFECTIOUS;
+  let reAfterCampaign = R0 * (susceptible / CAMPAIGN_POPULATION);
   const gamma = 1 / GENERATION_DAYS;
   const beta = R0 * gamma;
   const timeStep = 0.25;
 
   for (let day = 0; day < MODEL_DAYS; day += timeStep) {
+    const newImmunizations = day < CAMPAIGN_DAYS
+      ? Math.min(susceptible, dailyImmunizations * timeStep)
+      : 0;
+    susceptible -= newImmunizations;
+
     const newInfections = Math.min(
       susceptible,
       beta * susceptible * infectious / CAMPAIGN_POPULATION * timeStep,
@@ -52,10 +61,14 @@ function simulateTwelveMonths(uptakePercent: number) {
     susceptible -= newInfections;
     infectious += newInfections - recoveries;
     cumulativeInfections += newInfections;
+
+    if (day < CAMPAIGN_DAYS && day + timeStep >= CAMPAIGN_DAYS) {
+      reAfterCampaign = R0 * (susceptible / CAMPAIGN_POPULATION);
+    }
   }
 
   return {
-    re: R0 * susceptibleShare,
+    re: reAfterCampaign,
     projectedCases: Math.round(cumulativeInfections),
     infectedPercent: cumulativeInfections / CAMPAIGN_POPULATION * 100,
   };
@@ -103,7 +116,7 @@ export function SpreadHero() {
       { name: "São Paulo", coordinate: [-46.68, -23.64] as [number, number] },
       { name: "São Bernardo", coordinate: [-46.54, -23.83] as [number, number] },
     ].map((label) => ({ ...label, point: projection(label.coordinate) ?? [0, 0] }));
-    const random = seededRandom(3504);
+    const random = seededRandom(3504 + newDoseUptake * 7919);
     const cells: Array<{ x: number; y: number; radius: number; rank: number; tone: number }> = [];
     const spacing = 21;
 
@@ -130,7 +143,7 @@ export function SpreadHero() {
     });
 
     return { path, featurePaths, labels, cells };
-  }, []);
+  }, [newDoseUptake]);
 
   const result = useMemo(() => {
     const uptake = newDoseUptake / 100;
@@ -170,7 +183,7 @@ export function SpreadHero() {
             <span>Quantos tomam a nova dose?</span>
             <strong>{format(newDoseUptake, 0)}%</strong>
           </label>
-          <p>Percentual das pessoas de 6 meses a 59 anos na campanha</p>
+          <p>Hipótese do modelo: adesão distribuída em 3 meses, ⅓ por mês</p>
           <input
             id="hero-coverage"
             type="range"
@@ -180,12 +193,12 @@ export function SpreadHero() {
             value={newDoseUptake}
             onChange={(event) => setNewDoseUptake(Number(event.target.value))}
           />
-          <div className="coverage-range"><span>0%</span><span>≈44% leva Re a 1</span><span>100%</span></div>
+          <div className="coverage-range"><span>0%</span><span>≈44% → Re 1 no mês 3</span><span>100%</span></div>
         </div>
 
         <div className="hero-metrics" aria-live="polite">
           <div><span>Imunidade nova</span><strong>+{format(result.newlyImmunized, 2)} pp</strong></div>
-          <div><span>Re inicial</span><strong>{format(result.re, 2)}</strong></div>
+          <div><span>Re no mês 3</span><strong>{format(result.re, 2)}</strong></div>
           <div><span>Horizonte</span><strong>12 meses</strong></div>
         </div>
       </div>
@@ -223,7 +236,7 @@ export function SpreadHero() {
             <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#map-grid)" />
             {map.cells.map((cell, index) => (
               <circle
-                key={index}
+                key={`${newDoseUptake}-${index}`}
                 cx={cell.x}
                 cy={cell.y}
                 r={cell.radius}
@@ -253,7 +266,7 @@ export function SpreadHero() {
 
       <div className="hero-disclaimer">
         <strong>É um SIR homogêneo, não orientação médica.</strong>
-        <p>*As manchas equivalem à porcentagem prevista para 14.095.215 habitantes, mas são distribuídas aleatoriamente: não apontam bairros nem trajetórias reais. A projeção aplica a mesma vulnerabilidade aos três municípios e não é previsão oficial.</p>
+        <p>*A adesão selecionada entra uniformemente nos primeiros 90 dias — ⅓ por mês. As manchas equivalem à porcentagem prevista para 14.095.215 habitantes e são redistribuídas aleatoriamente a cada mudança do slider: não apontam bairros nem trajetórias reais.</p>
         <a href="#metodo">Entender a fórmula ↓</a>
       </div>
     </section>

@@ -32,6 +32,7 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /<title>Imunidade em números — Sarampo em três municípios de SP<\/title>/i);
   assert.match(html, /Projeção de 12 meses · 3 municípios/);
   assert.match(html, /São Paulo, Guarulhos e São Bernardo do Campo/);
+  assert.match(html, /adesão distribuída em 3 meses, ⅓ por mês/);
   assert.match(html, /1,19 milhões/);
   assert.match(html, /8,5%/);
   assert.match(html, /Mapa de São Paulo, Guarulhos e São Bernardo do Campo/);
@@ -47,6 +48,8 @@ test("keeps population, dose wording, and mobile safeguards explicit", async () 
   ]);
 
   assert.match(hero, /CAMPAIGN_POPULATION = 14_095_215/);
+  assert.match(hero, /CAMPAIGN_DAYS = 90/);
+  assert.match(hero, /3504 \+ newDoseUptake \* 7919/);
   assert.match(hero, /pessoas infectadas\*/);
   assert.match(hero, /Parcela da população combinada/);
   assert.match(model, /6 meses a 59 anos que tomam a dose nova/);

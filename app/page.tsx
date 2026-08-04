@@ -226,7 +226,7 @@ export default function Home() {
           <div>
             <span>1</span>
             <strong>Da nova dose à imunidade</strong>
-            <p>O cálculo começa em 12,2% suscetíveis. Cada participação na campanha tem rendimento médio de 12,2% × 95%.</p>
+            <p>O cálculo começa em 12,2% suscetíveis. A adesão escolhida entra uniformemente nos primeiros 90 dias: ⅓ por mês.</p>
           </div>
           <div>
             <span>2</span>
@@ -236,20 +236,20 @@ export default function Home() {
           <div>
             <span>3</span>
             <strong>Dos casos às manchas</strong>
-            <p>A porcentagem acumulada em 365 dias ativa a mesma proporção de pontos aleatórios dentro do mapa.</p>
+            <p>A porcentagem acumulada em 365 dias ativa pontos aleatórios novos a cada mudança do slider.</p>
           </div>
         </div>
 
-        <p className="map-method-note">Esta é uma projeção teórica de mistura homogênea: extrapola a mesma suscetibilidade aos habitantes de São Paulo, Guarulhos e São Bernardo do Campo e não inclui bairros, bloqueio vacinal, extinção estocástica nem mudanças de comportamento. Por isso, especialmente com baixa adesão, pode produzir números muito maiores do que os cenários operacionais do documento-base.</p>
+        <p className="map-method-note">Hipóteses do gráfico: a adesão selecionada é distribuída uniformemente em 3 meses — ⅓ no primeiro, ⅓ no segundo e ⅓ no terceiro — e os pontos mudam de posição a cada movimento do slider. Esta é uma projeção teórica de mistura homogênea: não inclui bairros, bloqueio vacinal, extinção estocástica nem mudanças de comportamento.</p>
 
         <div className="method-grid">
           <article>
             <span className="method-tag">O modelo faz</span>
             <ul>
-              <li>Aplica a participação escolhida na campanha de dose nova à suscetibilidade inicial.</li>
+              <li>Aplica a participação escolhida na campanha ao longo dos primeiros 90 dias.</li>
               <li>Estima a fração suscetível e um Re teórico para o grupo modelado.</li>
               <li>Projeta infecções acumuladas em 365 dias com um SIR homogêneo.</li>
-              <li>Converte a porcentagem populacional prevista em manchas aleatórias no mapa.</li>
+              <li>Converte a porcentagem prevista em uma nova distribuição aleatória de manchas a cada valor do slider.</li>
               <li>Permite testar premissas sem esconder a fórmula.</li>
             </ul>
           </article>
