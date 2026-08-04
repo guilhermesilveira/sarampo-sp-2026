@@ -218,22 +218,22 @@ export default function Home() {
         <div className="map-method">
           <div>
             <span>1</span>
-            <strong>Da cobertura à imunidade</strong>
-            <p>O mapa mantém a diferença observada de 7,16 pontos entre D1 e D2 e aplica efetividade de 93% e 97%.</p>
+            <strong>Da nova dose à imunidade</strong>
+            <p>O cálculo começa em 12,2% suscetíveis. Cada participação na campanha tem rendimento médio de 12,2% × 95%.</p>
           </div>
           <div>
             <span>2</span>
             <strong>Da imunidade ao Re</strong>
-            <p>Re = 14 × fração suscetível. É o centro da faixa de R₀ usada no documento-base.</p>
+            <p>A campanha reduz os suscetíveis; depois, Re = 14 × fração suscetível.</p>
           </div>
           <div>
             <span>3</span>
             <strong>Do Re à cor</strong>
-            <p>O índice visual normaliza Re entre 0,6 e 3,0. A: Re&lt;1; B: 1–2,5; C: ≥2,5.</p>
+            <p>A faixa B vai de 40% a 100% vermelho; quando Re&lt;1, a faixa A fica entre 3% e 40%.</p>
           </div>
         </div>
 
-        <p className="map-method-note">Os cortes A/B/C são faixas visuais deste simulador. Eles não são as probabilidades de 55% / 30% / 15% do documento-base, que dependem de mecanismos estocásticos não simulados aqui.</p>
+        <p className="map-method-note">As faixas A/B são uma tradução visual deste simulador. Elas não são as probabilidades de 55% / 30% / 15% do documento-base, que dependem de mecanismos estocásticos não simulados aqui.</p>
 
         <div className="method-grid">
           <article>

@@ -49,6 +49,7 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .coverage-control { margin-top: 44px; padding: 22px 0 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .coverage-control label { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; font-size: 13px; font-weight: 700; }
 .coverage-control label strong { color: var(--coral-dark); font-size: 30px; letter-spacing: -.04em; }
+.coverage-control > p { margin: 5px 0 0; color: #667875; font-size: 10px; }
 .coverage-control input { width: 100%; margin: 18px 0 7px; accent-color: var(--coral); cursor: ew-resize; }
 .coverage-range { display: flex; justify-content: space-between; color: #667875; font-family: var(--font-geist-mono), monospace; font-size: 9px; }
 .hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; border: 1px solid var(--line); background: var(--white); }

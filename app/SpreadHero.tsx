@@ -6,8 +6,11 @@ import spState from "./data/sp-state.json";
 
 const MAP_WIDTH = 760;
 const MAP_HEIGHT = 520;
-const DOSE_GAP = 7.16;
 const R0 = 14;
+const BASE_IMMUNITY = 87.8;
+const BASE_SUSCEPTIBLE = 100 - BASE_IMMUNITY;
+const TARGET_POPULATION = 9_800_000;
+const CAMPAIGN_EFFECTIVENESS = 0.95;
 
 function format(value: number, digits = 1) {
   return value.toLocaleString("pt-BR", {
@@ -21,10 +24,22 @@ function clamp(value: number, minimum: number, maximum: number) {
 }
 
 export function SpreadHero() {
-  const [coverageD2, setCoverageD2] = useState(83.63);
+  const [newDoseUptake, setNewDoseUptake] = useState(0);
 
   const mapPath = useMemo(() => {
-    const mapObject = spState as unknown as GeoPermissibleObjects;
+    const rewoundState = {
+      ...spState,
+      features: spState.features.map((feature) => ({
+        ...feature,
+        geometry: {
+          ...feature.geometry,
+          coordinates: feature.geometry.coordinates.map((polygon) =>
+            polygon.map((ring) => [...ring].reverse()),
+          ),
+        },
+      })),
+    };
+    const mapObject = rewoundState as unknown as GeoPermissibleObjects;
     const projection = geoMercator().fitExtent(
       [[28, 28], [MAP_WIDTH - 28, MAP_HEIGHT - 28]],
       mapObject,
@@ -33,49 +48,43 @@ export function SpreadHero() {
   }, []);
 
   const result = useMemo(() => {
-    const coverageD1 = Math.min(100, coverageD2 + DOSE_GAP);
-    const effectiveImmunity = coverageD2 * 0.97 + (coverageD1 - coverageD2) * 0.93;
-    const susceptible = 100 - effectiveImmunity;
+    const uptake = newDoseUptake / 100;
+    const newlyImmunized = BASE_SUSCEPTIBLE * uptake * CAMPAIGN_EFFECTIVENESS;
+    const effectiveImmunity = BASE_IMMUNITY + newlyImmunized;
+    const susceptible = BASE_SUSCEPTIBLE - newlyImmunized;
     const re = R0 * (susceptible / 100);
-    const spreadIndex = clamp(((re - 0.6) / 2.4) * 100, 4, 96);
+    const baseRe = R0 * (BASE_SUSCEPTIBLE / 100);
+    const spreadIndex = re < 1
+      ? clamp(re * 40, 3, 40)
+      : clamp(40 + ((re - 1) / (baseRe - 1)) * 60, 40, 100);
+    const doses = TARGET_POPULATION * uptake;
 
     if (re < 1) {
       return {
-        coverageD1,
+        newlyImmunized,
         effectiveImmunity,
         susceptible,
         re,
         spreadIndex,
+        doses,
         key: "A",
         name: "contenção matemática",
-        reading: "A cadeia tende a perder força no modelo homogêneo.",
-      };
-    }
-
-    if (re < 2.5) {
-      return {
-        coverageD1,
-        effectiveImmunity,
-        susceptible,
-        re,
-        spreadIndex,
-        key: "B",
-        name: "transmissão sustentada",
-        reading: "A cadeia encontra espaço para continuar crescendo.",
+        reading: "Com esse alcance, o Re cai abaixo de 1 no modelo homogêneo.",
       };
     }
 
     return {
-      coverageD1,
+      newlyImmunized,
       effectiveImmunity,
       susceptible,
       re,
       spreadIndex,
-      key: "C",
-      name: "expansão acelerada",
-      reading: "A cadeia cresce rapidamente no modelo homogêneo.",
+      doses,
+      key: "B",
+      name: "transmissão sustentada",
+      reading: "Com esse alcance, o modelo ainda mantém Re acima de 1.",
     };
-  }, [coverageD2]);
+  }, [newDoseUptake]);
 
   const redWidth = MAP_WIDTH * (result.spreadIndex / 100);
   const transitionStart = clamp(redWidth - 55, 0, MAP_WIDTH);
@@ -85,32 +94,33 @@ export function SpreadHero() {
     <section className={`spread-hero scenario-${result.key.toLowerCase()}`} id="inicio">
       <div className="spread-hero-copy">
         <div className="eyebrow"><span /> Simulador visual · São Paulo</div>
-        <h1>Se a cobertura muda,<br /><em>o espaço do vírus muda.</em></h1>
+        <h1>Se mais pessoas tomam a nova dose,<br /><em>o espaço do vírus diminui.</em></h1>
         <p className="hero-copy">
-          Mova a cobertura com duas doses. O mapa traduz o Re calculado em uma escala visual do verde ao vermelho.
+          Escolha qual parcela do público de 6 meses a 59 anos participa da campanha. O mapa traduz o efeito calculado do verde ao vermelho.
         </p>
 
         <div className="coverage-control">
           <label htmlFor="hero-coverage">
-            <span>Cobertura com duas doses</span>
-            <strong>{format(coverageD2, 2)}%</strong>
+            <span>Quantos tomam a nova dose?</span>
+            <strong>{format(newDoseUptake, 0)}%</strong>
           </label>
+          <p>Percentual das pessoas de 6 meses a 59 anos na campanha</p>
           <input
             id="hero-coverage"
             type="range"
-            min="70"
-            max="98"
-            step="0.01"
-            value={coverageD2}
-            onChange={(event) => setCoverageD2(Number(event.target.value))}
+            min="0"
+            max="100"
+            step="1"
+            value={newDoseUptake}
+            onChange={(event) => setNewDoseUptake(Number(event.target.value))}
           />
-          <div className="coverage-range"><span>70%</span><span>base: 83,63%</span><span>98%</span></div>
+          <div className="coverage-range"><span>0%</span><span>≈44% leva Re a 1</span><span>100%</span></div>
         </div>
 
         <div className="hero-metrics" aria-live="polite">
-          <div><span>Imunidade efetiva</span><strong>{format(result.effectiveImmunity)}%</strong></div>
+          <div><span>Doses calculadas</span><strong>{result.doses >= 1_000_000 ? `${format(result.doses / 1_000_000, 2)} mi` : `${format(result.doses / 1_000, 0)} mil`}</strong></div>
+          <div><span>Imunidade nova</span><strong>+{format(result.newlyImmunized, 2)} pp</strong></div>
           <div><span>Re teórico</span><strong>{format(result.re, 2)}</strong></div>
-          <div><span>Próxima geração</span><strong>10 → {format(result.re * 10, 0)}</strong></div>
         </div>
       </div>
 
@@ -122,7 +132,7 @@ export function SpreadHero() {
 
         <div className="map-number">
           <strong>{format(result.spreadIndex, 0)}%</strong>
-          <span>índice visual<br />de propagação</span>
+          <span>do mapa<br />avermelhado*</span>
         </div>
 
         <svg
@@ -132,7 +142,7 @@ export function SpreadHero() {
           aria-labelledby="sp-map-title sp-map-description"
         >
           <title id="sp-map-title">Mapa do estado de São Paulo no cenário {result.key}</title>
-          <desc id="sp-map-description">{format(result.spreadIndex, 0)} por cento do índice visual está representado em vermelho. A coloração é ilustrativa e não indica municípios infectados.</desc>
+          <desc id="sp-map-description">{format(result.spreadIndex, 0)} por cento do mapa está representado em vermelho como escala visual. A coloração é ilustrativa e não indica municípios infectados.</desc>
           <defs>
             <clipPath id="sp-state-clip">
               <path d={mapPath} />
@@ -164,7 +174,7 @@ export function SpreadHero() {
 
       <div className="hero-disclaimer">
         <strong>É uma escala matemática, não orientação médica.</strong>
-        <p>O percentual avermelhado representa um índice visual normalizado a partir do Re — não a parcela do território ou da população que será infectada. A malha é do IBGE; a cor não aponta municípios reais nem faz uma previsão oficial.</p>
+        <p>*O percentual avermelhado é uma escala normalizada a partir do Re — não a parcela do território ou da população que será infectada. A malha é do IBGE; a cor não aponta municípios reais nem faz uma previsão oficial.</p>
         <a href="#metodo">Entender a fórmula ↓</a>
       </div>
     </section>
