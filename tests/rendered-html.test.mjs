@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
 async function render() {
@@ -46,6 +46,12 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /100% representa o limite conservador/);
   assert.match(html, /wwwnc\.cdc\.gov\/eid\/article\/30\/9\/24-0150_article/);
   assert.match(html, /Mapa de São Paulo, Guarulhos e São Bernardo do Campo/);
+  assert.match(html, /Quatro GIFs quadrados, sem áudio e prontos para WhatsApp/);
+  assert.match(html, /href="\/share\/impacto-direto\.gif"/);
+  assert.match(html, /href="\/share\/mapa-vivo\.gif"/);
+  assert.match(html, /href="\/share\/lado-a-lado\.gif"/);
+  assert.match(html, /href="\/share\/cem-pessoas\.gif"/);
+  assert.match(html, /og-share\.png/);
   assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
   assert.match(html, /Contato · contato@matesia\.com\.br/);
   assert.doesNotMatch(html, /entrar|login|sign in|codex-preview/i);
@@ -99,6 +105,22 @@ test("calculates the central and boundary scenarios from the shared model", asyn
   const noCampaign = model.simulateTwelveMonths(0);
   const fullCampaign = model.simulateTwelveMonths(100);
   assert.equal(noCampaign.projectedCases, 805_956);
+  assert.equal(model.simulateTwelveMonths(50).projectedCases, 743);
+  assert.ok(model.effectiveImmunityPercent(81) < 95);
+  assert.ok(model.effectiveImmunityPercent(82) >= 95);
   assert.equal(fullCampaign.projectedCases, 261);
   assert.ok(fullCampaign.projectedCases < noCampaign.projectedCases);
+});
+
+test("ships four square WhatsApp-ready GIFs", async () => {
+  const slugs = ["impacto-direto", "mapa-vivo", "lado-a-lado", "cem-pessoas"];
+
+  for (const slug of slugs) {
+    const file = new URL(`../public/share/${slug}.gif`, import.meta.url);
+    const [buffer, metadata] = await Promise.all([readFile(file), stat(file)]);
+    assert.equal(buffer.subarray(0, 6).toString("ascii"), "GIF89a");
+    assert.equal(buffer.readUInt16LE(6), 720);
+    assert.equal(buffer.readUInt16LE(8), 720);
+    assert.ok(metadata.size < 1_000_000, `${slug}.gif should stay below 1 MB`);
+  }
 });

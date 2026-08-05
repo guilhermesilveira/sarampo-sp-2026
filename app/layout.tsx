@@ -22,13 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
       url: base,
       title: "Imunidade em números",
       description: "Campanha contra o sarampo em três municípios de SP: dados oficiais e cálculos transparentes.",
-      images: [{ url: new URL("/og.png", base), width: 1792, height: 935, alt: "Imunidade em números — campanha contra o sarampo" }],
+      images: [{ url: new URL("/og-share.png", base), width: 1734, height: 907, alt: "Imunidade em números — quatro GIFs para compartilhar" }],
     },
     twitter: {
       card: "summary_large_image",
       title: "Imunidade em números",
       description: "Campanha contra o sarampo em três municípios de SP: dados oficiais e cálculos transparentes.",
-      images: [new URL("/og.png", base)],
+      images: [new URL("/og-share.png", base)],
     },
   };
 }

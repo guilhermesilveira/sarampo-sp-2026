@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ModelExplorer } from "./ModelExplorer";
+import { ShareGifs } from "./ShareGifs";
 import { SpreadHero } from "./SpreadHero";
 import { EXPECTED_NEW_PROTECTION_PER_RANDOM_DOSE } from "./measles-model";
 
@@ -94,6 +95,7 @@ export default function Home() {
         <nav aria-label="Navegação principal">
           <a href="#inicio">Mapa</a>
           <a href="#calculo">O cálculo</a>
+          <a href="#compartilhar">GIFs</a>
           <a href="#fontes">Fontes</a>
           <a href="#metodo">Método</a>
         </nav>
@@ -195,9 +197,11 @@ export default function Home() {
         </div>
       </section>
 
+      <ShareGifs />
+
       <section className="sources-section" id="fontes">
         <div className="section-shell">
-          <div className="section-kicker">05 · Fontes abertas</div>
+          <div className="section-kicker">06 · Fontes abertas</div>
           <div className="section-heading-row">
             <h2>Não confie no site.<br /><em>Confira a fonte.</em></h2>
             <p>Cada link leva à publicação que sustenta os dados ou parâmetros. As páginas oficiais continuam sendo a referência para qualquer atualização.</p>
@@ -228,7 +232,7 @@ export default function Home() {
       </section>
 
       <section className="method section-shell" id="metodo">
-        <div className="section-kicker">06 · Método e limites</div>
+        <div className="section-kicker">07 · Método e limites</div>
         <div className="section-heading-row">
           <h2>O que esta conta<br />consegue — e não consegue.</h2>
           <p>Transparência não torna um modelo perfeito. Torna possível saber onde ele pode falhar.</p>

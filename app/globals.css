@@ -171,6 +171,24 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .meaning-grid h3 { margin: 56px 0 13px; font-size: 21px; letter-spacing: -.025em; }
 .meaning-grid p { margin: 0; color: #52635f; font-size: 13px; line-height: 1.6; }
 
+.share-section { background: var(--ink); color: var(--white); }
+.share-section h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.share-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.share-card { min-width: 0; padding: 14px; border: 1px solid rgba(255,255,255,.2); background: #203936; }
+.share-preview { overflow: hidden; border-radius: 3px; background: var(--paper); aspect-ratio: 1; }
+.share-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.share-card-copy { min-height: 118px; padding: 22px 4px 19px; display: grid; grid-template-columns: 38px 1fr; gap: 16px; }
+.share-card-copy > span { color: #f28b78; font-family: var(--font-geist-mono), monospace; font-size: 11px; }
+.share-card h3 { margin: 0 0 8px; font-size: 23px; letter-spacing: -.03em; }
+.share-card p { margin: 0; color: #b8c5c1; font-size: 12px; line-height: 1.55; }
+.share-actions { display: grid; grid-template-columns: 1.05fr .95fr; gap: 8px; }
+.share-download, .share-source { min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(255,255,255,.35); color: var(--white); text-decoration: none; font-size: 12px; font-weight: 750; }
+.share-download:hover { background: var(--coral); border-color: var(--coral); }
+.share-source { color: #b8c5c1; }
+.share-source:hover { color: var(--white); border-color: var(--white); }
+.share-download span, .share-source span { font-size: 19px; }
+.share-note { margin: 24px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(255,255,255,.2); color: #9fb2ad; font-size: 10px; line-height: 1.6; }
+
 .sources-section { background: var(--cream); }
 .source-list { border-top: 1px solid var(--ink); }
 .source-row { display: grid; grid-template-columns: 60px 1fr 50px; align-items: center; min-height: 132px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background .15s ease; }
@@ -250,7 +268,7 @@ footer p { margin: 0; color: #61716e; font-size: 10px; line-height: 1.6; text-tr
   .section-shell { padding: 76px 20px; }
   .section-heading-row { grid-template-columns: 1fr; gap: 25px; margin: 35px 0 42px; }
   .section-heading-row h2 { font-size: 48px; }
-  .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance, .assumption-grid { grid-template-columns: 1fr; }
+  .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance, .assumption-grid, .share-grid { grid-template-columns: 1fr; }
   .explorer, .controls, .results, .formula-card { width: 100%; max-width: 100%; }
   .map-method > div + div { border-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
   .metric-card { min-height: 250px; }
@@ -260,6 +278,7 @@ footer p { margin: 0; color: #61716e; font-size: 10px; line-height: 1.6; text-tr
   .dose-formula-grid { grid-template-columns: 1fr 1fr; }
   .impact-layout { gap: 40px; }
   .meaning-grid { background: transparent; border: 0; gap: 12px; }
+  .share-actions { grid-template-columns: 1fr; }
   .source-row { grid-template-columns: 38px 1fr 36px; padding: 16px 0; }
   .source-main p { display: none; }
   .source-arrow { width: 32px; height: 32px; }
