@@ -3,18 +3,18 @@
 import { useMemo, useState } from "react";
 import { geoContains, geoMercator, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import campaignMunicipalities from "./data/campaign-municipalities.json";
+import {
+  BASE_EFFECTIVE_IMMUNITY,
+  containmentUptakePercent,
+  DEFAULT_BREAKTHROUGH_TRANSMISSION,
+  effectiveImmunityPercent,
+  PROTECTION_DELAY_DAYS,
+  simulateTwelveMonths,
+} from "./measles-model";
 
 const MAP_WIDTH = 760;
 const MAP_HEIGHT = 520;
-const R0 = 14;
-const BASE_IMMUNITY = 87.8;
-const BASE_SUSCEPTIBLE = 100 - BASE_IMMUNITY;
-const CAMPAIGN_POPULATION = 14_095_215;
-const CAMPAIGN_EFFECTIVENESS = 0.95;
-const INITIAL_INFECTIOUS = 16;
-const MODEL_DAYS = 365;
-const CAMPAIGN_DAYS = 90;
-const GENERATION_DAYS = 14;
+const CONTAINMENT_UPTAKE = containmentUptakePercent();
 
 function format(value: number, digits = 1) {
   return value.toLocaleString("pt-BR", {
@@ -32,46 +32,6 @@ function formatPeople(value: number) {
   if (value >= 1_000_000) return `${format(value / 1_000_000, 2)} milhões`;
   if (value >= 1_000) return `${format(value / 1_000, 1)} mil`;
   return format(value, 0);
-}
-
-function simulateTwelveMonths(uptakePercent: number) {
-  const uptake = uptakePercent / 100;
-  const initialSusceptible = CAMPAIGN_POPULATION * (BASE_SUSCEPTIBLE / 100);
-  const plannedImmunizations = initialSusceptible * uptake * CAMPAIGN_EFFECTIVENESS;
-  const dailyImmunizations = plannedImmunizations / CAMPAIGN_DAYS;
-  let susceptible = initialSusceptible;
-  let infectious = INITIAL_INFECTIOUS;
-  let cumulativeInfections = INITIAL_INFECTIOUS;
-  let reAfterCampaign = R0 * (susceptible / CAMPAIGN_POPULATION);
-  const gamma = 1 / GENERATION_DAYS;
-  const beta = R0 * gamma;
-  const timeStep = 0.25;
-
-  for (let day = 0; day < MODEL_DAYS; day += timeStep) {
-    const newImmunizations = day < CAMPAIGN_DAYS
-      ? Math.min(susceptible, dailyImmunizations * timeStep)
-      : 0;
-    susceptible -= newImmunizations;
-
-    const newInfections = Math.min(
-      susceptible,
-      beta * susceptible * infectious / CAMPAIGN_POPULATION * timeStep,
-    );
-    const recoveries = gamma * infectious * timeStep;
-    susceptible -= newInfections;
-    infectious += newInfections - recoveries;
-    cumulativeInfections += newInfections;
-
-    if (day < CAMPAIGN_DAYS && day + timeStep >= CAMPAIGN_DAYS) {
-      reAfterCampaign = R0 * (susceptible / CAMPAIGN_POPULATION);
-    }
-  }
-
-  return {
-    re: reAfterCampaign,
-    projectedCases: Math.round(cumulativeInfections),
-    infectedPercent: cumulativeInfections / CAMPAIGN_POPULATION * 100,
-  };
 }
 
 function seededRandom(seed: number) {
@@ -146,8 +106,7 @@ export function SpreadHero() {
   }, [newDoseUptake]);
 
   const result = useMemo(() => {
-    const uptake = newDoseUptake / 100;
-    const newlyImmunized = BASE_SUSCEPTIBLE * uptake * CAMPAIGN_EFFECTIVENESS;
+    const newlyImmunized = effectiveImmunityPercent(newDoseUptake) - BASE_EFFECTIVE_IMMUNITY;
     const projection = simulateTwelveMonths(newDoseUptake);
 
     if (projection.re < 1) {
@@ -183,7 +142,7 @@ export function SpreadHero() {
             <span>Quantos tomam a nova dose?</span>
             <strong>{format(newDoseUptake, 0)}%</strong>
           </label>
-          <p>Hipótese do modelo: adesão distribuída em 3 meses, ⅓ por mês</p>
+          <p>Adesão em 3 meses · proteção após {PROTECTION_DELAY_DAYS} dias · transmissão pós-vacina {format(DEFAULT_BREAKTHROUGH_TRANSMISSION * 100, 0)}%</p>
           <input
             id="hero-coverage"
             type="range"
@@ -193,12 +152,12 @@ export function SpreadHero() {
             value={newDoseUptake}
             onChange={(event) => setNewDoseUptake(Number(event.target.value))}
           />
-          <div className="coverage-range"><span>0%</span><span>≈44% → Re 1 no mês 3</span><span>100%</span></div>
+          <div className="coverage-range"><span>0%</span><span>≈{CONTAINMENT_UPTAKE}% → Re abaixo de 1</span><span>100%</span></div>
         </div>
 
         <div className="hero-metrics" aria-live="polite">
           <div><span>Imunidade nova</span><strong>+{format(result.newlyImmunized, 2)} pp</strong></div>
-          <div><span>Re no mês 3</span><strong>{format(result.re, 2)}</strong></div>
+          <div><span>Re após proteção</span><strong>{format(result.re, 2)}</strong></div>
           <div><span>Horizonte</span><strong>12 meses</strong></div>
         </div>
       </div>
@@ -266,7 +225,7 @@ export function SpreadHero() {
 
       <div className="hero-disclaimer">
         <strong>É um SIR homogêneo, não orientação médica.</strong>
-        <p>*A adesão selecionada entra uniformemente nos primeiros 90 dias — ⅓ por mês. As manchas equivalem à porcentagem prevista para 14.095.215 habitantes e são redistribuídas aleatoriamente a cada mudança do slider: não apontam bairros nem trajetórias reais.</p>
+        <p>*A adesão entra uniformemente nos primeiros 90 dias e cada dose passa a proteger após 14 dias. O cenário central usa 35% como média assumida de transmissão nos casos pós-vacina. As manchas equivalem à porcentagem prevista para 14.095.215 habitantes e são redistribuídas a cada mudança do slider.</p>
         <a href="#metodo">Entender a fórmula ↓</a>
       </div>
     </section>

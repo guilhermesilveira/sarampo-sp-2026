@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ModelExplorer } from "./ModelExplorer";
 import { SpreadHero } from "./SpreadHero";
+import { EXPECTED_NEW_PROTECTION_PER_RANDOM_DOSE } from "./measles-model";
 
 export const metadata: Metadata = {
   title: "Imunidade em números — Sarampo em três municípios de SP",
@@ -46,10 +47,17 @@ const sources = [
   },
   {
     agency: "CDC",
-    date: "3 mar 2026",
+    date: "base clínica atual",
     title: "Efetividade da vacina contra o sarampo",
-    note: "Referência usada no modelo: 93% com uma dose e 97% com duas.",
-    href: "https://www.cdc.gov/measles/hcp/vaccine-considerations/index.html",
+    note: "Referência usada no modelo: 93% com uma dose, 97% com duas e benefício residual em casos pós-vacina.",
+    href: "https://www.cdc.gov/measles/hcp/clinical-overview/questions.html",
+  },
+  {
+    agency: "CDC · Emerging Infectious Diseases",
+    date: "set 2024",
+    title: "Transmissão após falha vacinal secundária",
+    note: "Revisão de 14 estudos. Sustenta o cenário central de transmissão residual; não determina um valor universal.",
+    href: "https://wwwnc.cdc.gov/eid/article/30/9/24-0150_article",
   },
   {
     agency: "IBGE",
@@ -69,6 +77,10 @@ const sources = [
 
 function ExternalArrow() {
   return <span aria-hidden="true">↗</span>;
+}
+
+function protectedPeople(doses: number) {
+  return Math.round(doses * EXPECTED_NEW_PROTECTION_PER_RANDOM_DOSE).toLocaleString("pt-BR");
 }
 
 export default function Home() {
@@ -144,20 +156,20 @@ export default function Home() {
         <div className="impact-layout">
           <div className="impact-copy">
             <h3>O efeito calculado de uma campanha ampla</h3>
-            <p>Se 12,2% do público ainda for suscetível e cada dose tiver 95% de chance de imunizar quem é suscetível, uma dose aplicada aleatoriamente gera, em média, <strong>0,116 novo imune</strong>.</p>
+            <p>A média ponderada dos três municípios funciona como aproximação: 9,13% sem dose, 7,21% com uma e 83,66% com duas ou mais. Uma dose distribuída aleatoriamente gera, em média, <strong>0,0878 nova proteção efetiva</strong>.</p>
             <div className="formula-strip">
-              <span>12,2%</span><i>×</i><span>95%</span><i>=</i><strong>11,6%</strong>
+              <span>9,13% × 93%</span><i>+</i><span>7,21% × 4%</span><i>=</i><strong>8,78 pp</strong>
             </div>
-            <p className="fineprint">É uma hipótese simplificada de distribuição aleatória — não uma medição de campanha.</p>
+            <p className="fineprint">Ganho quando 100% participa. Quem já tem duas doses permanece em 97% no cenário central; não foi inventado ganho de terceira dose.</p>
           </div>
-          <div className="dose-bars" aria-label="Estimativa de novos imunes por doses aplicadas">
+          <div className="dose-bars" aria-label="Estimativa de novas proteções efetivas por doses aplicadas">
             {[
-              ["400 mil doses", "46 mil", 40],
-              ["700 mil doses", "80 mil", 70],
-              ["1 milhão de doses", "116 mil", 100],
+              ["400 mil doses", protectedPeople(400_000), 40],
+              ["700 mil doses", protectedPeople(700_000), 70],
+              ["1 milhão de doses", protectedPeople(1_000_000), 100],
             ].map(([label, value, width]) => (
               <div className="dose-row" key={label as string}>
-                <div className="dose-row-label"><span>{label}</span><strong>{value} novos imunes</strong></div>
+                <div className="dose-row-label"><span>{label}</span><strong>{value} novas proteções efetivas</strong></div>
                 <div className="bar-track"><span style={{ width: `${width}%` }} /></div>
               </div>
             ))}
@@ -210,7 +222,7 @@ export default function Home() {
               <span className="pill">Dado em revisão</span>
               <h3>Duas séries oficiais, dois retratos de cobertura</h3>
             </div>
-            <p>A nota federal de 28/7 informa 90,79% para D1 e 83,63% para D2 na capital. O boletim municipal consolidado de 2025 informa 92,09% e 91,88%. O simulador parte da primeira série para reproduzir o documento-base. A diferença de fonte, processamento e data precisa ser investigada antes de qualquer uso epidemiológico mais forte.</p>
+            <p>A nota federal de 28/7 informa D1/D2 para os três municípios; ponderadas pelas populações, resultam em 90,87% e 83,66%. O boletim municipal consolidado da capital informa 92,09% e 91,88%. O simulador usa a série federal como aproximação para todo o público de 6 meses a 59 anos — uma extrapolação explícita, não uma medição etária completa.</p>
           </div>
         </div>
       </section>
@@ -226,12 +238,12 @@ export default function Home() {
           <div>
             <span>1</span>
             <strong>Da nova dose à imunidade</strong>
-            <p>O cálculo começa em 12,2% suscetíveis. A adesão escolhida entra uniformemente nos primeiros 90 dias: ⅓ por mês.</p>
+            <p>A campanha move 0 → 1 dose e 1 → 2 doses ao longo de 90 dias. A proteção começa 14 dias depois.</p>
           </div>
           <div>
             <span>2</span>
             <strong>Da imunidade aos 12 meses</strong>
-            <p>Um SIR diário parte de 16 infecções, R₀ 14 e intervalo de 14 dias, sobre 14.095.215 habitantes.</p>
+            <p>Um SIR por histórico de doses usa risco de 100%, 7% e 3%; caso pós-vacina transmite 35% no cenário central.</p>
           </div>
           <div>
             <span>3</span>
@@ -240,15 +252,44 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="map-method-note">Hipóteses do gráfico: a adesão selecionada é distribuída uniformemente em 3 meses — ⅓ no primeiro, ⅓ no segundo e ⅓ no terceiro — e os pontos mudam de posição a cada movimento do slider. Esta é uma projeção teórica de mistura homogênea: não inclui bairros, bloqueio vacinal, extinção estocástica nem mudanças de comportamento.</p>
+        <p className="map-method-note">Hipóteses do gráfico: adesão uniforme em 3 meses; efeito após 14 dias; mistura homogênea; R₀ 14; geração de 14 dias; 16 infecções iniciais tratadas com transmissão plena por falta de situação vacinal publicada; pontos redistribuídos a cada movimento do slider.</p>
+
+        <div className="assumption-grid" aria-label="Premissas numéricas do modelo">
+          <article>
+            <span>Histórico inicial · aproximação</span>
+            <strong>9,13% · 7,21% · 83,66%</strong>
+            <p>Sem dose, uma dose e duas ou mais. Calculado pela cobertura federal de cada município ponderada pela população.</p>
+          </article>
+          <article>
+            <span>Proteção contra infecção</span>
+            <strong>0% · 93% · 97%</strong>
+            <p>O risco relativo restante é 100%, 7% e 3%. As eficácias vêm do CDC.</p>
+          </article>
+          <article>
+            <span>Transmissão pós-vacina</span>
+            <strong>35% central · 10%–100%</strong>
+            <p>É hipótese de sensibilidade baseada em evidência de proteção residual; não é uma constante clínica universal.</p>
+          </article>
+          <article>
+            <span>Dose adicional após duas</span>
+            <strong>0 pp no cenário central</strong>
+            <p>A campanha é indiscriminada, mas o modelo não atribui benefício extra sem estimativa populacional publicada.</p>
+          </article>
+        </div>
+
+        <div className="failure-note">
+          <strong>Como o modelo trata a falha vacinal?</strong>
+          <p>Falha primária significa ausência de resposta e pode transmitir como uma pessoa não vacinada; falha secundária preserva alguma imunidade, costuma ter menor carga viral e menor transmissão. Sem a proporção local entre esses grupos, os 35% funcionam como média central assumida. No explorador, 100% representa o limite conservador sem proteção residual e 10% representa o limite de transmissão muito reduzida.</p>
+        </div>
 
         <div className="method-grid">
           <article>
             <span className="method-tag">O modelo faz</span>
             <ul>
               <li>Aplica a participação escolhida na campanha ao longo dos primeiros 90 dias.</li>
-              <li>Estima a fração suscetível e um Re teórico para o grupo modelado.</li>
-              <li>Projeta infecções acumuladas em 365 dias com um SIR homogêneo.</li>
+              <li>Separa 0, 1 e 2+ doses e aplica 14 dias de espera até a proteção.</li>
+              <li>Reduz a transmissão dos casos pós-vacina no cenário central.</li>
+              <li>Projeta infecções acumuladas em 365 dias com um SIR multigrupo homogêneo.</li>
               <li>Converte a porcentagem prevista em uma nova distribuição aleatória de manchas a cada valor do slider.</li>
               <li>Permite testar premissas sem esconder a fórmula.</li>
             </ul>
@@ -259,6 +300,8 @@ export default function Home() {
               <li>Não prevê quantos casos ocorrerão nem atribui probabilidades clínicas.</li>
               <li>As manchas vermelhas não representam municípios ou trajetórias reais.</li>
               <li>Não representa redes reais de contato, bairros ou resposta de bloqueio.</li>
+              <li>Não conhece o histórico vacinal dos 16 casos iniciais.</li>
+              <li>Não mede ganho de uma dose adicional em quem já recebeu duas.</li>
               <li>Não substitui investigação epidemiológica nem orientação profissional.</li>
             </ul>
           </article>
@@ -279,7 +322,7 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>imunidade<br />em números</span>
         </div>
-        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 4 de agosto de 2026</p>
+        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 5 de agosto de 2026</p>
         <div className="footer-actions">
           <a className="button secondary footer-contact" href="mailto:contato@matesia.com.br">Contato · contato@matesia.com.br</a>
           <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>

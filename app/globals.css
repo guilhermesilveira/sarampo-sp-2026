@@ -144,6 +144,13 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .formula-answer { padding: 15px 18px; background: var(--coral); }
 .formula-answer small { color: #ffe7e0; }
 .formula-card > p { margin: 0; color: #9bb0ab; font-family: var(--font-geist-mono), monospace; font-size: 11px; }
+.dose-formula-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 28px 0 24px; background: rgba(255,255,255,.16); }
+.dose-formula-grid > span { min-width: 0; padding: 15px; background: #17302c; }
+.dose-formula-grid b, .dose-formula-grid small { display: block; }
+.dose-formula-grid b { font-size: 20px; }
+.dose-formula-grid small { margin-top: 6px; color: #9bb0ab; font-size: 9px; line-height: 1.45; }
+.dose-formula-grid .formula-answer { background: var(--coral); }
+.dose-formula-grid .formula-answer small { color: #ffe7e0; }
 
 .impact-layout { display: grid; grid-template-columns: .82fr 1.18fr; gap: 70px; padding: 52px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .impact-copy h3 { margin: 0 0 18px; font-size: 25px; letter-spacing: -.03em; }
@@ -186,6 +193,14 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .map-method strong { display: block; margin-bottom: 10px; font-size: 15px; }
 .map-method p { margin: 0; color: #b8c5c1; font-size: 11px; line-height: 1.55; }
 .map-method-note { margin: 0 0 36px; padding: 12px 15px; border-left: 3px solid var(--coral); background: #f6ded4; color: #5b6e6a; font-size: 10px; line-height: 1.55; }
+.assumption-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-bottom: 16px; border: 1px solid var(--line); background: var(--line); }
+.assumption-grid article { min-height: 210px; padding: 23px; background: var(--white); }
+.assumption-grid span { display: block; min-height: 28px; color: var(--coral-dark); text-transform: uppercase; letter-spacing: .1em; font-size: 9px; font-weight: 800; }
+.assumption-grid strong { display: block; margin: 30px 0 12px; font-size: 20px; line-height: 1.15; letter-spacing: -.03em; }
+.assumption-grid p { margin: 0; color: #52635f; font-size: 11px; line-height: 1.55; }
+.failure-note { margin: 0 0 16px; padding: 20px 23px; display: grid; grid-template-columns: 250px 1fr; gap: 28px; border: 1px dashed rgba(189,63,45,.5); background: #f6ded4; }
+.failure-note strong { font-size: 13px; }
+.failure-note p { margin: 0; color: #52635f; font-size: 11px; line-height: 1.6; }
 .method-grid article { min-height: 300px; padding: 30px; border: 1px solid var(--line); background: var(--white); }
 .method-tag { display: inline-block; padding: 7px 10px; background: var(--mint); text-transform: uppercase; letter-spacing: .1em; font-size: 9px; font-weight: 800; }
 .method-tag.warning { background: #f6c9bd; }
@@ -235,19 +250,21 @@ footer p { margin: 0; color: #61716e; font-size: 10px; line-height: 1.6; text-tr
   .section-shell { padding: 76px 20px; }
   .section-heading-row { grid-template-columns: 1fr; gap: 25px; margin: 35px 0 42px; }
   .section-heading-row h2 { font-size: 48px; }
-  .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance { grid-template-columns: 1fr; }
+  .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance, .assumption-grid { grid-template-columns: 1fr; }
   .explorer, .controls, .results, .formula-card { width: 100%; max-width: 100%; }
   .map-method > div + div { border-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
   .metric-card { min-height: 250px; }
   .data-caution { grid-template-columns: 1fr; gap: 8px; }
   .formula-line { overflow-x: auto; padding-bottom: 14px; }
   .formula-line span { min-width: 92px; }
+  .dose-formula-grid { grid-template-columns: 1fr 1fr; }
   .impact-layout { gap: 40px; }
   .meaning-grid { background: transparent; border: 0; gap: 12px; }
   .source-row { grid-template-columns: 38px 1fr 36px; padding: 16px 0; }
   .source-main p { display: none; }
   .source-arrow { width: 32px; height: 32px; }
   .coverage-discrepancy { gap: 28px; padding: 24px; }
+  .failure-note { grid-template-columns: 1fr; gap: 8px; }
   .official-guidance { gap: 24px; }
   footer { grid-template-columns: 1fr; gap: 28px; padding: 34px 20px; }
   .footer-actions { align-items: stretch; flex-direction: column; gap: 14px; }

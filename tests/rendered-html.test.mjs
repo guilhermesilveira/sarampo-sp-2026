@@ -32,31 +32,73 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /<title>Imunidade em números — Sarampo em três municípios de SP<\/title>/i);
   assert.match(html, /Projeção de 12 meses · 3 municípios/);
   assert.match(html, /São Paulo, Guarulhos e São Bernardo do Campo/);
-  assert.match(html, /adesão distribuída em 3 meses, ⅓ por mês/);
-  assert.match(html, /1,19 milhões/);
-  assert.match(html, /8,5%/);
+  assert.match(html, /Adesão em 3 meses/);
+  assert.match(html, /proteção após/);
+  assert.match(html, /transmissão pós-vacina/);
+  assert.match(html, /806,0 mil/);
+  assert.match(html, /5,7%/);
+  assert.match(html, /35% central · 10%–100%/);
+  assert.match(html, /9,13% · 7,21% · 83,66%/);
+  assert.match(html, /0% · 93% · 97%/);
+  assert.match(html, /0 pp no cenário central/);
+  assert.match(html, /Falha primária significa ausência de resposta/);
+  assert.match(html, /falha secundária preserva alguma imunidade/);
+  assert.match(html, /100% representa o limite conservador/);
+  assert.match(html, /wwwnc\.cdc\.gov\/eid\/article\/30\/9\/24-0150_article/);
   assert.match(html, /Mapa de São Paulo, Guarulhos e São Bernardo do Campo/);
   assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
   assert.match(html, /Contato · contato@matesia\.com\.br/);
   assert.doesNotMatch(html, /entrar|login|sign in|codex-preview/i);
 });
 
-test("keeps population, dose wording, and mobile safeguards explicit", async () => {
-  const [hero, model, page, css] = await Promise.all([
+test("keeps the multigroup assumptions and mobile safeguards explicit", async () => {
+  const [hero, explorer, model, page, css] = await Promise.all([
     readFile(new URL("../app/SpreadHero.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/ModelExplorer.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/measles-model.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(hero, /CAMPAIGN_POPULATION = 14_095_215/);
-  assert.match(hero, /CAMPAIGN_DAYS = 90/);
+  assert.match(model, /CAMPAIGN_POPULATION = 14_095_215/);
+  assert.match(model, /CAMPAIGN_DAYS = 90/);
+  assert.match(model, /PROTECTION_DELAY_DAYS = 14/);
+  assert.match(model, /ONE_DOSE_EFFECTIVENESS = 0\.93/);
+  assert.match(model, /TWO_DOSE_EFFECTIVENESS = 0\.97/);
+  assert.match(model, /DEFAULT_BREAKTHROUGH_TRANSMISSION = 0\.35/);
+  assert.match(model, /BREAKTHROUGH_TRANSMISSION_RANGE = \[0\.1, 1\]/);
+  assert.match(model, /zeroDose \* \(1 - uptake\)/);
+  assert.match(model, /oneDose \* \(1 - uptake\) \+ zeroDose \* uptake/);
+  assert.match(model, /twoDose \+ oneDose \* uptake/);
   assert.match(hero, /3504 \+ newDoseUptake \* 7919/);
   assert.match(hero, /pessoas infectadas\*/);
   assert.match(hero, /Parcela da população combinada/);
-  assert.match(model, /6 meses a 59 anos que tomam a dose nova/);
-  assert.doesNotMatch(model, /Cobertura com 2ª dose/);
+  assert.match(explorer, /6 meses a 59 anos que tomam a dose nova/);
+  assert.match(explorer, /Transmissão se vacinado pegar/);
+  assert.doesNotMatch(explorer, /Cobertura com 2ª dose/);
+  assert.doesNotMatch(`${hero}\n${explorer}\n${model}`, /CAMPAIGN_EFFECTIVENESS|\* 0\.95/);
   assert.match(page, /População combinada dos três municípios: 14\.095\.215/);
   assert.match(css, /@media \(max-width: 800px\)/);
   assert.match(css, /\.controls, \.results, \.formula-card \{ min-width: 0;/);
+  assert.match(css, /\.dose-formula-grid \{ grid-template-columns: 1fr 1fr;/);
+});
+
+test("calculates the central and boundary scenarios from the shared model", async () => {
+  const modelUrl = new URL("../app/measles-model.ts", import.meta.url);
+  modelUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
+  const model = await import(modelUrl.href);
+
+  assert.ok(Math.abs(model.DOSE_ONE_OR_MORE_COVERAGE * 100 - 90.8696) < 0.001);
+  assert.ok(Math.abs(model.DOSE_TWO_OR_MORE_COVERAGE * 100 - 83.6552) < 0.001);
+  assert.ok(Math.abs(model.BASE_EFFECTIVE_IMMUNITY - 87.8549) < 0.001);
+  assert.ok(Math.abs(model.MAX_EFFECTIVE_IMMUNITY - 96.6348) < 0.001);
+  assert.equal(model.containmentUptakePercent(), 34);
+  assert.ok(model.effectiveReAfterCampaign(33) > 1);
+  assert.ok(model.effectiveReAfterCampaign(34) < 1);
+
+  const noCampaign = model.simulateTwelveMonths(0);
+  const fullCampaign = model.simulateTwelveMonths(100);
+  assert.equal(noCampaign.projectedCases, 805_956);
+  assert.equal(fullCampaign.projectedCases, 261);
+  assert.ok(fullCampaign.projectedCases < noCampaign.projectedCases);
 });
