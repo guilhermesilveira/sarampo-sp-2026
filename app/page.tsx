@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 const sources = [
   {
     agency: "Ministério da Saúde",
-    date: "28 jul 2026",
+    date: "28 jul · atualizada 30 jul 2026",
     title: "Ampliação da vacinação em São Paulo, Guarulhos e São Bernardo",
-    note: "Casos, cadeia ativa, cobertura municipal, doses distribuídas e aplicadas.",
+    note: "17 casos no Brasil naquele corte; 14 permaneciam em acompanhamento em São Paulo.",
     href: "https://www.gov.br/saude/pt-br/assuntos/noticias-ms/2026/julho/ministerio-da-saude-amplia-recomendacao-de-vacinacao-contra-o-sarampo-em-tres-municipios-de-sao-paulo",
   },
   {
@@ -116,22 +116,22 @@ export default function Home() {
             <div className="metric-foot">13 capital · 2 SBC · 1 Guarulhos</div>
           </article>
           <article className="metric-card">
-            <span className="metric-label">Publicação oficial de 28/7</span>
-            <strong>14</strong>
+            <span className="metric-label">Nota atualizada em 30/7</span>
+            <strong>17</strong>
             <p>casos confirmados no Brasil naquele retrato</p>
             <a href={sources[0].href} target="_blank" rel="noreferrer">Abrir fonte oficial <ExternalArrow /></a>
           </article>
           <article className="metric-card">
-            <span className="metric-label">Cadeia ativa em 28/7</span>
-            <strong>11</strong>
-            <p>casos; três anteriores já estavam encerrados</p>
+            <span className="metric-label">Em acompanhamento em 30/7</span>
+            <strong>14</strong>
+            <p>casos em São Paulo; três registros nacionais estavam encerrados</p>
             <a href={sources[0].href} target="_blank" rel="noreferrer">Ministério da Saúde <ExternalArrow /></a>
           </article>
         </div>
 
         <div className="data-caution">
-          <strong>Por que aparecem 14 e 16?</strong>
-          <p>São retratos de datas diferentes. A nota oficial de 28/7 registra 14 casos no Brasil; o documento-base informa 16 em São Paulo em 4/8. Enquanto a atualização oficial correspondente não está vinculada, o site mantém os dois números — sem fingir que são a mesma medição.</p>
+          <strong>Por que aparecem 16 e 17?</strong>
+          <p>São totais e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil e 14 em acompanhamento em São Paulo. O dado estadual posterior informa 16 casos confirmados em São Paulo em 4/8. O número nacional da nota não significa 17 casos nos três municípios e não deve ser somado ao total estadual.</p>
         </div>
       </section>
 
