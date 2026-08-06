@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { geoContains, geoMercator, geoPath } from "d3-geo";
@@ -11,6 +11,7 @@ import {
 
 const SIZE = 720;
 const OUTPUT_DIR = new URL("../public/share/", import.meta.url);
+const CAROUSEL_DIR = new URL("../public/share/carrossel/", import.meta.url);
 const TEMP_DIR = mkdtempSync(join(tmpdir(), "sarampo-share-gifs-"));
 const geometry = JSON.parse(readFileSync(new URL("../app/data/campaign-municipalities.json", import.meta.url), "utf8"));
 const mapObject = {
@@ -369,15 +370,19 @@ const variants = [
 ];
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
+mkdirSync(CAROUSEL_DIR, { recursive: true });
 
 try {
   for (const variant of variants) {
+    const carouselVariantDir = new URL(`${variant.slug}/`, CAROUSEL_DIR);
+    mkdirSync(carouselVariantDir, { recursive: true });
     const framePaths = [];
     for (let index = 0; index < 5; index += 1) {
       const svgPath = join(TEMP_DIR, `${variant.slug}-${index}.svg`);
       const pngPath = join(TEMP_DIR, `${variant.slug}-${index}.png`);
       writeFileSync(svgPath, variant.scene(index));
       execFileSync("rsvg-convert", ["-w", String(SIZE), "-h", String(SIZE), "-o", pngPath, svgPath]);
+      copyFileSync(pngPath, new URL(`${String(index + 1).padStart(2, "0")}.png`, carouselVariantDir));
       framePaths.push(pngPath);
       if (index === variant.poster) {
         execFileSync("magick", [pngPath, "-strip", new URL(`${variant.slug}.png`, OUTPUT_DIR).pathname]);

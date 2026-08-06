@@ -128,3 +128,20 @@ test("ships four square WhatsApp-ready GIFs", async () => {
     assert.ok(metadata.size < 1_000_000, `${slug}.gif should stay below 1 MB`);
   }
 });
+
+test("ships every GIF frame as a square carousel PNG", async () => {
+  const slugs = ["impacto-direto", "mapa-vivo", "lado-a-lado", "cem-pessoas"];
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  for (const slug of slugs) {
+    for (let frame = 1; frame <= 5; frame += 1) {
+      const filename = `${String(frame).padStart(2, "0")}.png`;
+      const file = new URL(`../public/share/carrossel/${slug}/${filename}`, import.meta.url);
+      const [buffer, metadata] = await Promise.all([readFile(file), stat(file)]);
+      assert.deepEqual(buffer.subarray(0, 8), pngSignature);
+      assert.equal(buffer.readUInt32BE(16), 720);
+      assert.equal(buffer.readUInt32BE(20), 720);
+      assert.ok(metadata.size < 2_000_000, `${slug}/${filename} should stay below 2 MB`);
+    }
+  }
+});
