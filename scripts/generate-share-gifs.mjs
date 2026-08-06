@@ -24,6 +24,67 @@ const mapObject = {
   })),
 };
 
+const LOGICAL_CELL_COUNT = 100_000;
+const LOGICAL_CELL_SPACING = 1.8;
+const DISPLAY_BIN_SIZE = 4;
+const logicalProjection = geoMercator().fitExtent([[0, 0], [1000, 1000]], mapObject);
+const logicalBounds = geoPath(logicalProjection).bounds(mapObject);
+
+function coordinateHash(x, y) {
+  let value = Math.imul(x + 1, 0x9E3779B1) ^ Math.imul(y + 1, 0x85EBCA77);
+  value = Math.imul(value ^ value >>> 16, 0x7FEB352D);
+  value = Math.imul(value ^ value >>> 15, 0x846CA68B);
+  return (value ^ value >>> 16) >>> 0;
+}
+
+function buildLogicalMap() {
+  const candidates = [];
+  let gy = 0;
+  for (let py = logicalBounds[0][1]; py < logicalBounds[1][1]; py += LOGICAL_CELL_SPACING, gy += 1) {
+    let gx = 0;
+    for (let px = logicalBounds[0][0]; px < logicalBounds[1][0]; px += LOGICAL_CELL_SPACING, gx += 1) {
+      const coordinate = logicalProjection.invert?.([px + LOGICAL_CELL_SPACING / 2, py + LOGICAL_CELL_SPACING / 2]);
+      if (coordinate && geoContains(mapObject, coordinate)) {
+        candidates.push({ gx, gy, x: px, y: py, hash: coordinateHash(gx, gy) });
+      }
+    }
+  }
+  if (candidates.length < LOGICAL_CELL_COUNT) {
+    throw new Error(`Logical map has only ${candidates.length} cells; expected at least ${LOGICAL_CELL_COUNT}`);
+  }
+
+  const cells = candidates
+    .sort((left, right) => left.hash - right.hash)
+    .slice(0, LOGICAL_CELL_COUNT)
+    .sort((left, right) => left.gy - right.gy || left.gx - right.gx);
+  const indexByCoordinate = new Map(cells.map((cell, index) => [`${cell.gx},${cell.gy}`, index]));
+  const neighbors = cells.map((cell) => {
+    const adjacent = [];
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        if (dx === 0 && dy === 0) continue;
+        const index = indexByCoordinate.get(`${cell.gx + dx},${cell.gy + dy}`);
+        if (index !== undefined) adjacent.push(index);
+      }
+    }
+    return adjacent;
+  });
+  const binsByCoordinate = new Map();
+  cells.forEach((cell, index) => {
+    const binX = Math.floor(cell.gx / DISPLAY_BIN_SIZE);
+    const binY = Math.floor(cell.gy / DISPLAY_BIN_SIZE);
+    const key = `${binX},${binY}`;
+    const bin = binsByCoordinate.get(key) ?? { binX, binY, indices: [] };
+    bin.indices.push(index);
+    binsByCoordinate.set(key, bin);
+  });
+  return { cells, neighbors, bins: [...binsByCoordinate.values()] };
+}
+
+const logicalMap = buildLogicalMap();
+const fieldCache = new Map();
+const fieldDiagnostics = new Map();
+
 const noDose = simulateTwelveMonths(0);
 const halfDose = simulateTwelveMonths(50);
 const gain = effectiveImmunityPercent(100) - BASE_EFFECTIVE_IMMUNITY;
@@ -99,29 +160,102 @@ function seededRandom(seed) {
   };
 }
 
+function buildIntensityField(infectedPercent, seed) {
+  const cacheKey = `${infectedPercent.toFixed(12)}:${seed}`;
+  const cached = fieldCache.get(cacheKey);
+  if (cached) return cached;
+
+  const values = new Uint8Array(LOGICAL_CELL_COUNT);
+  const active = [];
+  const random = seededRandom(seed);
+  const targetTenths = Math.round(infectedPercent / 100 * LOGICAL_CELL_COUNT * 10);
+  const initialSeeds = Math.min(10, Math.max(1, Math.round(Math.sqrt(targetTenths) / 25)));
+
+  function randomAvailableCell() {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const index = Math.floor(random() * LOGICAL_CELL_COUNT);
+      if (values[index] < 10) return index;
+    }
+    return values.findIndex((value) => value < 10);
+  }
+
+  function increment(index) {
+    if (values[index] === 0) active.push(index);
+    values[index] += 1;
+  }
+
+  for (let step = 0; step < targetTenths; step += 1) {
+    if (active.length === 0 || step < initialSeeds || random() < 0.00012) {
+      increment(randomAvailableCell());
+      continue;
+    }
+
+    let selected = -1;
+    for (let attempt = 0; attempt < 24 && selected < 0; attempt += 1) {
+      const parent = active[Math.floor(random() * active.length)];
+      const candidates = [parent, ...logicalMap.neighbors[parent]].filter((index) => values[index] < 10);
+      if (candidates.length === 0) continue;
+      const weights = candidates.map((index) => values[index] > 0 ? 4 + values[index] * 1.4 : 1);
+      const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+      let draw = random() * totalWeight;
+      for (let index = 0; index < candidates.length; index += 1) {
+        draw -= weights[index];
+        if (draw <= 0) {
+          selected = candidates[index];
+          break;
+        }
+      }
+    }
+    increment(selected >= 0 ? selected : randomAvailableCell());
+  }
+
+  const actualTenths = values.reduce((sum, value) => sum + value, 0);
+  if (actualTenths !== targetTenths) {
+    throw new Error(`Intensity field mass mismatch: ${actualTenths} !== ${targetTenths}`);
+  }
+  const bins = logicalMap.bins.map((bin) => {
+    const value = bin.indices.reduce((sum, index) => sum + values[index], 0) / (bin.indices.length * 10);
+    return { ...bin, value };
+  }).filter((bin) => bin.value > 0);
+  const result = { bins, targetTenths };
+  fieldCache.set(cacheKey, result);
+  fieldDiagnostics.set(cacheKey, {
+    seed,
+    requestedPercent: infectedPercent,
+    representedPercent: targetTenths / (LOGICAL_CELL_COUNT * 10) * 100,
+    activeLogicalCells: values.reduce((sum, value) => sum + Number(value > 0), 0),
+    visibleBins: bins.length,
+  });
+  return result;
+}
+
+function mixHex(from, to, amount) {
+  const channel = (color, offset) => Number.parseInt(color.slice(offset, offset + 2), 16);
+  const mixed = [1, 3, 5].map((offset) => Math.round(channel(from, offset) + (channel(to, offset) - channel(from, offset)) * amount));
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
 function mapGraphic({ x = 280, y = 130, width = 400, height = 430, infectedPercent = facts.noDosePercent, dark = false, seed = 14, outlineOnly = false } = {}) {
   const projection = geoMercator().fitExtent([[x + 10, y + 10], [x + width - 10, y + height - 10]], mapObject);
   const path = geoPath(projection)(mapObject) ?? "";
-  const random = seededRandom(seed);
-  const cells = [];
-  const spacing = Math.max(8, Math.round(width / 42));
-  for (let py = y; py < y + height; py += spacing) {
-    for (let px = x; px < x + width; px += spacing) {
-      const coordinate = projection.invert?.([px + spacing / 2, py + spacing / 2]);
-      if (coordinate && geoContains(mapObject, coordinate)) {
-        cells.push({ x: px, y: py, rank: random(), tone: random() });
-      }
-    }
-  }
-  const ranked = [...cells].sort((a, b) => a.rank - b.rank);
-  const redCellCount = Math.round(ranked.length * infectedPercent / 100);
-  ranked.forEach((cell, index) => { cell.infected = index < redCellCount; });
+  const projectedBounds = geoPath(projection).bounds(mapObject);
+  const scaleX = (projectedBounds[1][0] - projectedBounds[0][0]) / (logicalBounds[1][0] - logicalBounds[0][0]);
+  const scaleY = (projectedBounds[1][1] - projectedBounds[0][1]) / (logicalBounds[1][1] - logicalBounds[0][1]);
   const fill = dark ? "#8fbbaa" : palette.mint;
   const stroke = dark ? "#d8e4df" : palette.white;
-  const redArea = outlineOnly ? "" : cells.filter((cell) => cell.infected).map((cell) => `<rect x="${cell.x}" y="${cell.y}" width="${spacing + .5}" height="${spacing + .5}" fill="${cell.tone > .74 ? palette.coralDark : palette.coral}"/>`).join("");
+  const field = outlineOnly ? null : buildIntensityField(infectedPercent, seed);
+  const fieldRects = field?.bins.map((bin) => {
+    const logicalX = logicalBounds[0][0] + bin.binX * DISPLAY_BIN_SIZE * LOGICAL_CELL_SPACING;
+    const logicalY = logicalBounds[0][1] + bin.binY * DISPLAY_BIN_SIZE * LOGICAL_CELL_SPACING;
+    const rectX = projectedBounds[0][0] + (logicalX - logicalBounds[0][0]) * scaleX;
+    const rectY = projectedBounds[0][1] + (logicalY - logicalBounds[0][1]) * scaleY;
+    const rectWidth = DISPLAY_BIN_SIZE * LOGICAL_CELL_SPACING * scaleX + .35;
+    const rectHeight = DISPLAY_BIN_SIZE * LOGICAL_CELL_SPACING * scaleY + .35;
+    return `<rect x="${rectX.toFixed(2)}" y="${rectY.toFixed(2)}" width="${rectWidth.toFixed(2)}" height="${rectHeight.toFixed(2)}" fill="${mixHex(fill, palette.coralDark, bin.value)}"/>`;
+  }).join("") ?? "";
   return `<defs><clipPath id="map-clip-${seed}"><path d="${path}"/></clipPath></defs>
     <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>
-    <g clip-path="url(#map-clip-${seed})">${redArea}</g>
+    <g clip-path="url(#map-clip-${seed})">${fieldRects}</g>
     <path d="${path}" fill="none" stroke="${stroke}" stroke-width="4"/>`;
 }
 
@@ -180,9 +314,10 @@ function mapScene(index) {
   const title = ["Isto não são", "0% de adesão", "50% de adesão", "", "Mude a adesão."][index];
   const subtitle = ["alguns pontos.", `${facts.noDoseCases} infecções*`, `${facts.halfDoseCases} infecções*`, "", "Veja a área mudar."][index];
   const infected = index <= 1 ? facts.noDosePercent : facts.halfDosePercent;
+  const fieldSeed = index <= 1 ? 30 : 32;
   return shell(`${textLines([title], { x: 48, y: 128, size: index === 0 ? 45 : 38, color: palette.white })}
     ${textLines([subtitle], { x: 48, y: 175, size: index === 0 ? 32 : 25, color: index === 2 ? "#9fd2bd" : "#ff8c78", weight: 700 })}
-    ${mapGraphic({ x: 58, y: 194, width: 604, height: 376, infectedPercent: infected, dark: true, seed: 30 + index })}
+    ${mapGraphic({ x: 58, y: 194, width: 604, height: 376, infectedPercent: infected, dark: true, seed: fieldSeed })}
     <text x="48" y="595" fill="#9fb2ad" font-family="Helvetica" font-size="12">A área vermelha representa a proporção infectada; não a localização dos casos.</text>
     ${index === 4 ? `<rect x="154" y="510" width="412" height="49" rx="24" fill="${palette.coral}"/><text x="360" y="541" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="19" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index, extra: `<circle cx="660" cy="52" r="85" fill="${palette.coral}" opacity=".08"/>` });
 }
@@ -259,4 +394,9 @@ try {
   rmSync(TEMP_DIR, { recursive: true, force: true });
 }
 
-console.log(JSON.stringify({ ...facts, variants: variants.map(({ slug }) => slug) }, null, 2));
+console.log(JSON.stringify({
+  ...facts,
+  logicalMapCells: logicalMap.cells.length,
+  intensityFields: [...fieldDiagnostics.values()],
+  variants: variants.map(({ slug }) => slug),
+}, null, 2));
