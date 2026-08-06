@@ -54,6 +54,10 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /og-share\.png/);
   assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
   assert.match(html, /Contato · contato@matesia\.com\.br/);
+  assert.match(html, /casos confirmados entre residentes da capital; nenhum óbito/);
+  assert.match(html, /não foi localizada publicação nacional posterior/);
+  assert.match(html, /painel-exantematicas/);
+  assert.match(html, /Última revisão: 6 de agosto de 2026/);
   assert.doesNotMatch(html, /entrar|login|sign in|codex-preview/i);
 });
 

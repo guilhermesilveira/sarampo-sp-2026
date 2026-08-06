@@ -19,6 +19,27 @@ const sources = [
     href: "https://www.gov.br/saude/pt-br/assuntos/noticias-ms/2026/julho/ministerio-da-saude-amplia-recomendacao-de-vacinacao-contra-o-sarampo-em-tres-municipios-de-sao-paulo",
   },
   {
+    agency: "G1 · dados da SES-SP",
+    date: "4 ago 2026",
+    title: "Estado de São Paulo chega a 16 casos confirmados",
+    note: "Balanço atribuído à Secretaria Estadual: 13 casos na capital, dois em São Bernardo e um em Guarulhos.",
+    href: "https://g1.globo.com/sp/sao-paulo/noticia/2026/08/03/sobe-para-16-o-numero-de-casos-de-sarampo-em-sp-maioria-foi-registrada-na-capital.ghtml",
+  },
+  {
+    agency: "Prefeitura de São Paulo · COVISA",
+    date: "dados provisórios de 3 ago 2026",
+    title: "Série histórica municipal de casos e óbitos",
+    note: "Confirma 13 casos e nenhum óbito entre residentes da capital em 2026.",
+    href: "https://prefeitura.sp.gov.br/web/saude/w/vigilancia_em_saude/boletim_covisa/244604",
+  },
+  {
+    agency: "Ministério da Saúde",
+    date: "painel consultado em 6 ago 2026",
+    title: "Painel epidemiológico de doenças exantemáticas",
+    note: "Acompanha notificações, não confirmações. Na consulta, a série de 2026 exibia dados somente até a semana epidemiológica 24.",
+    href: "https://www.gov.br/saude/pt-br/composicao/svsa/cnie/painel-exantematicas",
+  },
+  {
     agency: "Prefeitura de São Paulo",
     date: "19 mai 2026",
     title: "Cobertura vacinal 2025 — boletim consolidado",
@@ -116,6 +137,7 @@ export default function Home() {
             <strong>16</strong>
             <p>casos confirmados no estado de São Paulo</p>
             <div className="metric-foot">13 capital · 2 SBC · 1 Guarulhos</div>
+            <a href={sources[1].href} target="_blank" rel="noreferrer">Balanço atribuído à SES-SP <ExternalArrow /></a>
           </article>
           <article className="metric-card">
             <span className="metric-label">Nota atualizada em 30/7</span>
@@ -124,16 +146,16 @@ export default function Home() {
             <a href={sources[0].href} target="_blank" rel="noreferrer">Abrir fonte oficial <ExternalArrow /></a>
           </article>
           <article className="metric-card">
-            <span className="metric-label">Em acompanhamento em 30/7</span>
-            <strong>14</strong>
-            <p>casos em São Paulo; três registros nacionais estavam encerrados</p>
-            <a href={sources[0].href} target="_blank" rel="noreferrer">Ministério da Saúde <ExternalArrow /></a>
+            <span className="metric-label">Base municipal de 3/8</span>
+            <strong>13</strong>
+            <p>casos confirmados entre residentes da capital; nenhum óbito</p>
+            <a href={sources[2].href} target="_blank" rel="noreferrer">Abrir série oficial da COVISA <ExternalArrow /></a>
           </article>
         </div>
 
         <div className="data-caution">
           <strong>Por que aparecem 16 e 17?</strong>
-          <p>São totais e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil e 14 em acompanhamento em São Paulo. O dado estadual posterior informa 16 casos confirmados em São Paulo em 4/8. O número nacional da nota não significa 17 casos nos três municípios e não deve ser somado ao total estadual.</p>
+          <p>São totais e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil e 14 em acompanhamento em São Paulo. O balanço estadual posterior informa 16 casos confirmados em São Paulo em 4/8; a série municipal registra 13 residentes da capital em 3/8. Na revisão de 6/8, não foi localizada publicação nacional posterior que consolide o total do Brasil. Por isso, não somamos nem inferimos um novo total nacional.</p>
         </div>
       </section>
 
@@ -326,7 +348,7 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>imunidade<br />em números</span>
         </div>
-        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 5 de agosto de 2026</p>
+        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 6 de agosto de 2026</p>
         <div className="footer-actions">
           <a className="button secondary footer-contact" href="mailto:contato@matesia.com.br">Contato · contato@matesia.com.br</a>
           <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>
