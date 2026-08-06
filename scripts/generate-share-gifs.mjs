@@ -34,6 +34,7 @@ const facts = {
   noDosePercent: noDose.infectedPercent,
   halfDoseCases: halfDose.projectedCases.toLocaleString("pt-BR"),
   halfDosePercent: halfDose.infectedPercent,
+  avoidedCases: (noDose.projectedCases - halfDose.projectedCases).toLocaleString("pt-BR"),
   uptakeFor95,
 };
 
@@ -60,14 +61,8 @@ function textLines(lines, { x, y, size, color = palette.ink, weight = 700, famil
   return `<text x="${x}" y="${y}" fill="${color}" font-family="${family}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ""}>${lines.map((line, index) => `<tspan x="${x}" dy="${index === 0 ? 0 : size * leading}">${xml(line)}</tspan>`).join("")}</text>`;
 }
 
-function brand({ dark = false } = {}) {
-  const ink = dark ? palette.white : palette.ink;
-  return `<g transform="translate(48 40)">
-    <circle cx="16" cy="16" r="16" fill="${palette.coral}"/>
-    <text x="16" y="23" fill="${palette.white}" font-family="Georgia" font-style="italic" font-size="22" text-anchor="middle">i</text>
-    <text x="43" y="10" fill="${ink}" font-family="Helvetica" font-size="10" font-weight="700" letter-spacing="1.4">IMUNIDADE</text>
-    <text x="43" y="24" fill="${ink}" font-family="Helvetica" font-size="10" font-weight="700" letter-spacing="1.4">EM NÚMEROS</text>
-  </g>`;
+function topicLabel({ dark = false } = {}) {
+  return `<text x="672" y="58" fill="${dark ? palette.white : palette.ink}" font-family="Helvetica" font-size="13" font-weight="800" text-anchor="end" letter-spacing="1.8">SARAMPO 2026</text>`;
 }
 
 function footnote({ dark = false } = {}) {
@@ -86,7 +81,7 @@ function shell(content, { background = palette.paper, dark = false, index = 0, e
   <svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
     <rect width="720" height="720" fill="${background}"/>
     ${extra}
-    ${brand({ dark })}
+    ${topicLabel({ dark })}
     ${content}
     ${progress(index, dark)}
     ${footnote({ dark })}
@@ -109,33 +104,44 @@ function mapGraphic({ x = 280, y = 130, width = 400, height = 430, infectedPerce
   const path = geoPath(projection)(mapObject) ?? "";
   const random = seededRandom(seed);
   const cells = [];
-  const spacing = Math.max(13, Math.round(width / 25));
-  for (let py = y + 15; py < y + height - 15; py += spacing) {
-    for (let px = x + 15; px < x + width - 15; px += spacing) {
-      const jx = px + (random() - 0.5) * 7;
-      const jy = py + (random() - 0.5) * 7;
-      const coordinate = projection.invert?.([jx, jy]);
-      if (coordinate && geoContains(mapObject, coordinate)) cells.push({ x: jx, y: jy, rank: random(), tone: random() });
+  const spacing = Math.max(8, Math.round(width / 42));
+  for (let py = y; py < y + height; py += spacing) {
+    for (let px = x; px < x + width; px += spacing) {
+      const coordinate = projection.invert?.([px + spacing / 2, py + spacing / 2]);
+      if (coordinate && geoContains(mapObject, coordinate)) {
+        cells.push({ x: px, y: py, rank: random(), tone: random() });
+      }
     }
   }
   const ranked = [...cells].sort((a, b) => a.rank - b.rank);
-  ranked.forEach((cell, index) => { cell.rank = (index + 0.5) / ranked.length; });
+  const redCellCount = Math.round(ranked.length * infectedPercent / 100);
+  ranked.forEach((cell, index) => { cell.infected = index < redCellCount; });
   const fill = dark ? "#8fbbaa" : palette.mint;
   const stroke = dark ? "#d8e4df" : palette.white;
-  const dots = outlineOnly ? "" : cells.filter((cell) => cell.rank <= infectedPercent / 100).map((cell) => `<circle cx="${cell.x.toFixed(1)}" cy="${cell.y.toFixed(1)}" r="${(5 + cell.tone * 3).toFixed(1)}" fill="${cell.tone > .65 ? palette.coralDark : palette.coral}"/>`).join("");
+  const redArea = outlineOnly ? "" : cells.filter((cell) => cell.infected).map((cell) => `<rect x="${cell.x}" y="${cell.y}" width="${spacing + .5}" height="${spacing + .5}" fill="${cell.tone > .74 ? palette.coralDark : palette.coral}"/>`).join("");
   return `<defs><clipPath id="map-clip-${seed}"><path d="${path}"/></clipPath></defs>
     <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>
-    <g clip-path="url(#map-clip-${seed})">${dots}</g>
+    <g clip-path="url(#map-clip-${seed})">${redArea}</g>
     <path d="${path}" fill="none" stroke="${stroke}" stroke-width="4"/>`;
 }
 
-function targetDots({ x = 75, y = 175, active = facts.uptakeFor95, dark = false }) {
-  return Array.from({ length: 100 }, (_, index) => {
+function twoColorDots({ x = 75, y = 175, active = facts.uptakeFor95, activeColor = palette.green, inactiveColor = palette.coral, id = "dots" }) {
+  const fullActive = Math.floor(active);
+  const partialActive = active - fullActive;
+  const gradient = partialActive > 0 ? `<defs><linearGradient id="${id}-partial" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="${activeColor}"/><stop offset="${(partialActive * 100).toFixed(2)}%" stop-color="${activeColor}"/><stop offset="${(partialActive * 100).toFixed(2)}%" stop-color="${inactiveColor}"/><stop offset="100%" stop-color="${inactiveColor}"/></linearGradient></defs>` : "";
+  const dots = Array.from({ length: 100 }, (_, index) => {
     const col = index % 10;
     const row = Math.floor(index / 10);
-    const fill = index < active ? palette.coral : dark ? "#4b615d" : "#d7d0c4";
+    const fill = index < fullActive ? activeColor : index === fullActive && partialActive > 0 ? `url(#${id}-partial)` : inactiveColor;
     return `<circle cx="${x + col * 27}" cy="${y + row * 27}" r="8.5" fill="${fill}"/>`;
   }).join("");
+  return `${gradient}${dots}`;
+}
+
+function legend({ x, y, leftColor, leftText, rightColor, rightText, dark = false }) {
+  const color = dark ? "#c9d7d3" : "#52635f";
+  return `<circle cx="${x}" cy="${y}" r="6" fill="${leftColor}"/><text x="${x + 13}" y="${y + 4}" fill="${color}" font-family="Helvetica" font-size="12" font-weight="700">${xml(leftText)}</text>
+    <circle cx="${x + 170}" cy="${y}" r="6" fill="${rightColor}"/><text x="${x + 183}" y="${y + 4}" fill="${color}" font-family="Helvetica" font-size="12" font-weight="700">${xml(rightText)}</text>`;
 }
 
 function impactScene(index) {
@@ -153,7 +159,8 @@ function impactScene(index) {
   if (index === 3) return shell(`${textLines(["Para chegar a 95%", "de imunidade efetiva"], { x: 48, y: 135, size: 38 })}
     ${textLines([`≈${facts.uptakeFor95}%`], { x: 395, y: 365, size: 112, color: palette.coralDark })}
     ${textLines(["precisam participar", "da nova dose*"], { x: 400, y: 405, size: 19, weight: 600, leading: 1.2 })}
-    ${targetDots({ x: 62, y: 232 })}`, { index });
+    ${twoColorDots({ x: 62, y: 232, active: facts.uptakeFor95, activeColor: palette.green, inactiveColor: palette.coral, id: "impact-target" })}
+    ${legend({ x: 64, y: 532, leftColor: palette.green, leftText: "PARTICIPAM", rightColor: palette.coral, rightText: "AINDA NÃO" })}`, { index });
   return shell(`${textLines(["Cada dose", "encurta o caminho", "do vírus."], { x: 48, y: 165, size: 59, leading: .98 })}
     <rect x="48" y="440" width="624" height="92" rx="4" fill="${palette.ink}"/>
     ${textLines(["Explore o modelo e confira as fontes"], { x: 78, y: 475, size: 15, color: palette.white, weight: 500 })}
@@ -161,13 +168,23 @@ function impactScene(index) {
 }
 
 function mapScene(index) {
-  const title = ["Quando a proteção para,", "0% de adesão", "50% de adesão", "Uma meta coletiva", "Veja o que muda."][index];
-  const subtitle = ["o vermelho avança.", `${facts.noDoseCases} infecções*`, `${facts.halfDoseCases} infecções*`, `≈${facts.uptakeFor95}% para 95% de imunidade*`, "Mude as premissas no site."][index];
+  if (index === 3) return shell(`${textLines(["A diferença no modelo:"], { x: 48, y: 132, size: 36, color: palette.white })}
+    ${textLines([facts.avoidedCases], { x: 48, y: 255, size: 98, color: palette.coral })}
+    ${textLines(["infecções a menos em 12 meses*"], { x: 52, y: 292, size: 22, color: palette.white, weight: 600 })}
+    <text x="184" y="344" text-anchor="middle" fill="#ff8c78" font-family="Helvetica" font-size="14" font-weight="800">0% DE ADESÃO</text>
+    <text x="536" y="344" text-anchor="middle" fill="#9fd2bd" font-family="Helvetica" font-size="14" font-weight="800">50% DE ADESÃO</text>
+    ${mapGraphic({ x: 66, y: 355, width: 236, height: 225, infectedPercent: facts.noDosePercent, dark: true, seed: 43 })}
+    ${mapGraphic({ x: 418, y: 355, width: 236, height: 225, infectedPercent: facts.halfDosePercent, dark: true, seed: 44 })}
+    <path d="M325 465h58m-15-15 15 15-15 15" fill="none" stroke="${palette.white}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`, { background: palette.ink, dark: true, index });
+
+  const title = ["Isto não são", "0% de adesão", "50% de adesão", "", "Mude a adesão."][index];
+  const subtitle = ["alguns pontos.", `${facts.noDoseCases} infecções*`, `${facts.halfDoseCases} infecções*`, "", "Veja a área mudar."][index];
   const infected = index <= 1 ? facts.noDosePercent : facts.halfDosePercent;
-  return shell(`${textLines([title], { x: 48, y: 128, size: index === 0 ? 42 : 34, color: palette.white })}
-    ${textLines([subtitle], { x: 48, y: 170, size: index === 0 ? 28 : 22, color: index === 2 ? "#9fd2bd" : "#ff8c78", weight: 600 })}
-    ${mapGraphic({ x: 58, y: 190, width: 604, height: 400, infectedPercent: infected, dark: true, seed: 30 + index })}
-    ${index === 4 ? `<rect x="154" y="530" width="412" height="49" rx="24" fill="${palette.coral}"/><text x="360" y="561" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="19" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index, extra: `<circle cx="660" cy="52" r="85" fill="${palette.coral}" opacity=".08"/>` });
+  return shell(`${textLines([title], { x: 48, y: 128, size: index === 0 ? 45 : 38, color: palette.white })}
+    ${textLines([subtitle], { x: 48, y: 175, size: index === 0 ? 32 : 25, color: index === 2 ? "#9fd2bd" : "#ff8c78", weight: 700 })}
+    ${mapGraphic({ x: 58, y: 194, width: 604, height: 376, infectedPercent: infected, dark: true, seed: 30 + index })}
+    <text x="48" y="595" fill="#9fb2ad" font-family="Helvetica" font-size="12">A área vermelha representa a proporção infectada; não a localização dos casos.</text>
+    ${index === 4 ? `<rect x="154" y="510" width="412" height="49" rx="24" fill="${palette.coral}"/><text x="360" y="541" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="19" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index, extra: `<circle cx="660" cy="52" r="85" fill="${palette.coral}" opacity=".08"/>` });
 }
 
 function compareScene(index) {
@@ -191,15 +208,21 @@ function compareScene(index) {
 function peopleScene(index) {
   const titles = [
     ["Pense em", "100 pessoas."],
-    ["Sem a nova dose:", `${facts.noDoseCases} infecções*`],
-    ["Com metade:", `${facts.halfDoseCases} infecções*`],
+    ["Sem a nova dose:", `${facts.noDosePercent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} em 100 infectadas*`],
+    ["Com metade:", "menos de 1 em 100*"],
     ["Para 95% de", "imunidade efetiva:"],
     [`≈${facts.uptakeFor95} em cada 100`, "participam*"],
   ][index];
-  const active = index === 4 ? facts.uptakeFor95 : index === 3 ? facts.uptakeFor95 : index === 2 ? 50 : index === 1 ? 0 : 100;
-  return shell(`${textLines(titles, { x: 48, y: 125, size: index === 4 ? 46 : 40, color: palette.white, leading: 1.05 })}
-    <g transform="translate(0 42)">${targetDots({ x: 218, y: 225, active, dark: true })}</g>
-    ${index === 0 ? `<text x="360" y="566" text-anchor="middle" fill="#b9cbc5" font-family="Helvetica" font-size="18">O que acontece quando a adesão muda?</text>` : ""}
+  const showsParticipation = index >= 3;
+  const active = showsParticipation ? facts.uptakeFor95 : index === 2 ? facts.halfDosePercent : facts.noDosePercent;
+  const activeColor = showsParticipation ? palette.green : palette.coral;
+  const inactiveColor = showsParticipation ? palette.coral : palette.green;
+  return shell(`${textLines(titles, { x: 48, y: 125, size: index === 4 ? 46 : index === 1 ? 35 : 40, color: palette.white, leading: 1.05 })}
+    <g transform="translate(0 42)">${twoColorDots({ x: 218, y: 225, active, activeColor, inactiveColor, id: `people-${index}` })}</g>
+    ${showsParticipation
+      ? legend({ x: 205, y: index === 4 ? 520 : 552, leftColor: palette.green, leftText: "PARTICIPAM", rightColor: palette.coral, rightText: "AINDA NÃO", dark: true })
+      : legend({ x: 205, y: 552, leftColor: palette.coral, leftText: "INFECTADAS", rightColor: palette.green, rightText: "NÃO INFECTADAS", dark: true })}
+    ${index === 0 ? `<text x="360" y="594" text-anchor="middle" fill="#b9cbc5" font-family="Helvetica" font-size="16">As cores sempre vêm com legenda.</text>` : ""}
     ${index === 4 ? `<rect x="188" y="554" width="344" height="45" rx="23" fill="${palette.coral}"/><text x="360" y="583" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="17" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index });
 }
 

@@ -11,7 +11,7 @@ const gifs = [
     slug: "mapa-vivo",
     number: "02",
     name: "Mapa vivo",
-    description: "O território ocupa a cena e as manchas recuam conforme a adesão aumenta.",
+    description: "A área vermelha acompanha a proporção infectada e culmina na diferença entre os cenários.",
   },
   {
     slug: "lado-a-lado",
@@ -23,7 +23,7 @@ const gifs = [
     slug: "cem-pessoas",
     number: "04",
     name: "100 pessoas",
-    description: "A meta de 95% vira uma imagem simples: cerca de 82 em cada 100 participando.",
+    description: "Verde e vermelho, com legenda explícita, separam infecção de participação em cada quadro.",
   },
 ];
 
