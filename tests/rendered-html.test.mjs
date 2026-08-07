@@ -35,8 +35,8 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /Adesão em 3 meses/);
   assert.match(html, /proteção após/);
   assert.match(html, /transmissão pós-vacina/);
-  assert.match(html, /806,0 mil/);
-  assert.match(html, /5,7%/);
+  assert.match(html, /867,3 mil/);
+  assert.match(html, /6,2%/);
   assert.match(html, /35% central · 10%–100%/);
   assert.match(html, /9,13% · 7,21% · 83,66%/);
   assert.match(html, /0% · 93% · 97%/);
@@ -56,8 +56,10 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /Contato · contato@matesia\.com\.br/);
   assert.match(html, /casos confirmados entre residentes da capital; nenhum óbito/);
   assert.match(html, /não foi localizada publicação nacional posterior/);
+  assert.match(html, /23 casos confirmados em São Paulo em 7\/8/);
+  assert.match(html, /2 importados · 21 relacionados à importação/);
   assert.match(html, /painel-exantematicas/);
-  assert.match(html, /Última revisão: 6 de agosto de 2026/);
+  assert.match(html, /Última revisão: 7 de agosto de 2026/);
   assert.doesNotMatch(html, /entrar|login|sign in|codex-preview/i);
 });
 
@@ -108,11 +110,11 @@ test("calculates the central and boundary scenarios from the shared model", asyn
 
   const noCampaign = model.simulateTwelveMonths(0);
   const fullCampaign = model.simulateTwelveMonths(100);
-  assert.equal(noCampaign.projectedCases, 805_956);
-  assert.equal(model.simulateTwelveMonths(50).projectedCases, 743);
+  assert.equal(noCampaign.projectedCases, 867_317);
+  assert.equal(model.simulateTwelveMonths(50).projectedCases, 1_068);
   assert.ok(model.effectiveImmunityPercent(81) < 95);
   assert.ok(model.effectiveImmunityPercent(82) >= 95);
-  assert.equal(fullCampaign.projectedCases, 261);
+  assert.equal(fullCampaign.projectedCases, 375);
   assert.ok(fullCampaign.projectedCases < noCampaign.projectedCases);
 });
 

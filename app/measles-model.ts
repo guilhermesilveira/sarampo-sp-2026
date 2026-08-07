@@ -1,6 +1,6 @@
 export const CAMPAIGN_POPULATION = 14_095_215;
 export const DEFAULT_R0 = 14;
-export const INITIAL_INFECTIOUS = 16;
+export const INITIAL_INFECTIOUS = 23;
 export const MODEL_DAYS = 365;
 export const CAMPAIGN_DAYS = 90;
 export const PROTECTION_DELAY_DAYS = 14;

@@ -19,11 +19,11 @@ const sources = [
     href: "https://www.gov.br/saude/pt-br/assuntos/noticias-ms/2026/julho/ministerio-da-saude-amplia-recomendacao-de-vacinacao-contra-o-sarampo-em-tres-municipios-de-sao-paulo",
   },
   {
-    agency: "G1 · dados da SES-SP",
-    date: "4 ago 2026",
-    title: "Estado de São Paulo chega a 16 casos confirmados",
-    note: "Balanço atribuído à Secretaria Estadual: 13 casos na capital, dois em São Bernardo e um em Guarulhos.",
-    href: "https://g1.globo.com/sp/sao-paulo/noticia/2026/08/03/sobe-para-16-o-numero-de-casos-de-sarampo-em-sp-maioria-foi-registrada-na-capital.ghtml",
+    agency: "UOL · dados da SES-SP",
+    date: "7 ago 2026 · atualizada 12h31",
+    title: "Estado de São Paulo chega a 23 casos confirmados",
+    note: "Balanço atribuído à Secretaria Estadual: dois casos importados, 21 relacionados à importação e 16 pessoas sem vacinação completa.",
+    href: "https://noticias.uol.com.br/saude/ultimas-noticias/redacao/2026/08/07/sp-confirma-23-casos-de-sarampo-e-amplia-vacinacao-em-3-cidades.ghtm",
   },
   {
     agency: "Prefeitura de São Paulo · COVISA",
@@ -133,10 +133,10 @@ export default function Home() {
 
         <div className="metric-grid">
           <article className="metric-card metric-dark">
-            <span className="metric-label">Base informada em 4/8</span>
-            <strong>16</strong>
+            <span className="metric-label">Base informada em 7/8</span>
+            <strong>23</strong>
             <p>casos confirmados no estado de São Paulo</p>
-            <div className="metric-foot">13 capital · 2 SBC · 1 Guarulhos</div>
+            <div className="metric-foot">2 importados · 21 relacionados à importação</div>
             <a href={sources[1].href} target="_blank" rel="noreferrer">Balanço atribuído à SES-SP <ExternalArrow /></a>
           </article>
           <article className="metric-card">
@@ -154,8 +154,8 @@ export default function Home() {
         </div>
 
         <div className="data-caution">
-          <strong>Por que aparecem 16 e 17?</strong>
-          <p>São totais e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil e 14 em acompanhamento em São Paulo. O balanço estadual posterior informa 16 casos confirmados em São Paulo em 4/8; a série municipal registra 13 residentes da capital em 3/8. Na revisão de 6/8, não foi localizada publicação nacional posterior que consolide o total do Brasil. Por isso, não somamos nem inferimos um novo total nacional.</p>
+          <strong>Por que aparecem 23, 17 e 13?</strong>
+          <p>São territórios e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil naquele retrato e 14 em acompanhamento em São Paulo. O balanço estadual mais recente informa 23 casos confirmados em São Paulo em 7/8; a série municipal ainda registra 13 residentes da capital no corte de 3/8. Na revisão de 7/8, não foi localizada publicação nacional posterior que consolide o total do Brasil. Por isso, não misturamos cortes nem inferimos um novo total nacional.</p>
         </div>
       </section>
 
@@ -278,7 +278,7 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="map-method-note">Hipóteses do gráfico: adesão uniforme em 3 meses; efeito após 14 dias; mistura homogênea; R₀ 14; geração de 14 dias; 16 infecções iniciais tratadas com transmissão plena por falta de situação vacinal publicada; pontos redistribuídos a cada movimento do slider.</p>
+        <p className="map-method-note">Hipóteses do gráfico: adesão uniforme em 3 meses; efeito após 14 dias; mistura homogênea; R₀ 14; geração de 14 dias; 23 infecções iniciais tratadas com transmissão plena porque não foi publicado o histórico individual completo; pontos redistribuídos a cada movimento do slider.</p>
 
         <div className="assumption-grid" aria-label="Premissas numéricas do modelo">
           <article>
@@ -326,7 +326,7 @@ export default function Home() {
               <li>Não prevê quantos casos ocorrerão nem atribui probabilidades clínicas.</li>
               <li>As manchas vermelhas não representam municípios ou trajetórias reais.</li>
               <li>Não representa redes reais de contato, bairros ou resposta de bloqueio.</li>
-              <li>Não conhece o histórico vacinal dos 16 casos iniciais.</li>
+              <li>Não conhece o histórico vacinal individual completo dos 23 casos iniciais.</li>
               <li>Não mede ganho de uma dose adicional em quem já recebeu duas.</li>
               <li>Não substitui investigação epidemiológica nem orientação profissional.</li>
             </ul>
@@ -348,7 +348,7 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>imunidade<br />em números</span>
         </div>
-        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 6 de agosto de 2026</p>
+        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 7 de agosto de 2026</p>
         <div className="footer-actions">
           <a className="button secondary footer-contact" href="mailto:contato@matesia.com.br">Contato · contato@matesia.com.br</a>
           <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>
