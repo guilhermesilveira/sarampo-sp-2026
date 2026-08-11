@@ -130,12 +130,12 @@ function topicLabel({ dark = false } = {}) {
 function footnote({ dark = false } = {}) {
   const color = dark ? "#bdcbc7" : "#52635f";
   return `<line x1="48" y1="650" x2="672" y2="650" stroke="${dark ? "#ffffff" : palette.ink}" stroke-opacity=".24"/>
-    <text x="48" y="672" fill="${color}" font-family="Helvetica" font-size="11">*Cenário de 12 meses do modelo SIR homogêneo; não é previsão oficial</text>
-    <text x="48" y="689" fill="${color}" font-family="Helvetica" font-size="11">nem orientação médica. Premissas e fontes: vacina.matesia.com.br</text>`;
+    <text x="48" y="672" fill="${color}" font-family="Helvetica" font-size="11">*Modelo independente: não é previsão oficial nem orientação médica.</text>
+    <text x="48" y="690" fill="${dark ? palette.white : palette.ink}" font-family="Helvetica" font-size="13" font-weight="800" letter-spacing=".25">FONTES + SIMULADOR: vacina.matesia.com.br</text>`;
 }
 
 function progress(index, dark = false) {
-  return Array.from({ length: 5 }, (_, item) => `<rect x="${48 + item * 33}" y="620" width="25" height="4" rx="2" fill="${item === index ? palette.coral : dark ? "#526865" : "#d3ccc0"}"/>`).join("");
+  return Array.from({ length: 6 }, (_, item) => `<rect x="${48 + item * 33}" y="620" width="25" height="4" rx="2" fill="${item === index ? palette.coral : dark ? "#526865" : "#d3ccc0"}"/>`).join("");
 }
 
 function shell(content, { background = palette.paper, dark = false, index = 0, extra = "" } = {}) {
@@ -279,7 +279,24 @@ function legend({ x, y, leftColor, leftText, rightColor, rightText, dark = false
     <circle cx="${x + 170}" cy="${y}" r="6" fill="${rightColor}"/><text x="${x + 183}" y="${y + 4}" fill="${color}" font-family="Helvetica" font-size="12" font-weight="700">${xml(rightText)}</text>`;
 }
 
+function creativeAiScene(index = 5) {
+  const nodes = [
+    [505, 190, 19], [586, 232, 13], [632, 316, 24], [552, 354, 17],
+    [464, 305, 11], [594, 430, 15], [486, 455, 21], [645, 500, 10],
+  ];
+  const links = [[0, 1], [0, 4], [1, 2], [2, 3], [2, 5], [3, 4], [3, 5], [4, 6], [5, 6], [5, 7]];
+  const network = `<g opacity=".92">${links.map(([from, to]) => `<line x1="${nodes[from][0]}" y1="${nodes[from][1]}" x2="${nodes[to][0]}" y2="${nodes[to][1]}" stroke="#9fd2bd" stroke-width="2" stroke-opacity=".55"/>`).join("")}${nodes.map(([x, y, radius], nodeIndex) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="${nodeIndex % 3 === 0 ? palette.coral : "#9fd2bd"}"/>`).join("")}</g>`;
+  return shell(`${textLines(["CRIANDO", "COM IA"], { x: 48, y: 150, size: 64, color: palette.white, leading: .95 })}
+    ${textLines(["Dados públicos → modelo transparente", "→ imagens para entender por que", "a vacina contra o sarampo importa."], { x: 50, y: 315, size: 22, color: "#d9e5e1", weight: 500, leading: 1.28 })}
+    ${network}
+    <rect x="48" y="475" width="624" height="112" rx="4" fill="${palette.coral}"/>
+    ${textLines(["IA ajuda a investigar e comunicar."], { x: 72, y: 507, size: 18, color: palette.white, weight: 800 })}
+    ${textLines(["As fontes continuam abertas para você conferir."], { x: 72, y: 533, size: 14, color: "#ffe4de", weight: 500 })}
+    ${textLines(["vacina.matesia.com.br"], { x: 72, y: 566, size: 22, color: palette.white, weight: 800 })}`, { background: palette.ink, dark: true, index, extra: `<circle cx="620" cy="120" r="126" fill="${palette.green}" opacity=".12"/>` });
+}
+
 function impactScene(index) {
+  if (index === 5) return creativeAiScene(index);
   if (index === 0) return shell(`${textLines(["O sarampo", "não espera."], { x: 48, y: 175, size: 72 })}
     ${textLines(["Mas a transmissão muda", "quando a imunidade muda."], { x: 50, y: 355, size: 28, weight: 400, leading: 1.2 })}
     <circle cx="590" cy="266" r="94" fill="none" stroke="${palette.mint}" stroke-width="42"/><circle cx="590" cy="266" r="31" fill="${palette.coral}"/>`, { index });
@@ -303,6 +320,7 @@ function impactScene(index) {
 }
 
 function mapScene(index) {
+  if (index === 5) return creativeAiScene(index);
   if (index === 3) return shell(`${textLines(["A diferença no modelo:"], { x: 48, y: 132, size: 36, color: palette.white })}
     ${textLines([facts.avoidedCases], { x: 48, y: 255, size: 98, color: palette.coral })}
     ${textLines(["infecções a menos em 12 meses*"], { x: 52, y: 292, size: 22, color: palette.white, weight: 600 })}
@@ -324,6 +342,7 @@ function mapScene(index) {
 }
 
 function compareScene(index) {
+  if (index === 5) return creativeAiScene(index);
   const leftAlpha = index >= 1 ? 1 : .22;
   const rightAlpha = index >= 2 ? 1 : .22;
   const headline = index === 0 ? ["A mesma região.", "Dois caminhos."] : index === 3 ? ["95% de imunidade?", `≈${facts.uptakeFor95}% participam*`] : index === 4 ? ["A diferença", "começa em cada dose."] : ["O contraste", "é do tamanho da adesão."];
@@ -342,6 +361,7 @@ function compareScene(index) {
 }
 
 function peopleScene(index) {
+  if (index === 5) return creativeAiScene(index);
   const titles = [
     ["Pense em", "100 pessoas."],
     ["Sem a nova dose:", `${facts.noDosePercent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} em 100 infectadas*`],
@@ -377,12 +397,15 @@ try {
     const carouselVariantDir = new URL(`${variant.slug}/`, CAROUSEL_DIR);
     mkdirSync(carouselVariantDir, { recursive: true });
     const framePaths = [];
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < 6; index += 1) {
       const svgPath = join(TEMP_DIR, `${variant.slug}-${index}.svg`);
       const pngPath = join(TEMP_DIR, `${variant.slug}-${index}.png`);
       writeFileSync(svgPath, variant.scene(index));
       execFileSync("rsvg-convert", ["-w", String(SIZE), "-h", String(SIZE), "-o", pngPath, svgPath]);
       copyFileSync(pngPath, new URL(`${String(index + 1).padStart(2, "0")}.png`, carouselVariantDir));
+      if (variant.slug === "impacto-direto" && index === 5) {
+        copyFileSync(pngPath, new URL("criando-com-ia.png", OUTPUT_DIR));
+      }
       framePaths.push(pngPath);
       if (index === variant.poster) {
         execFileSync("magick", [pngPath, "-strip", new URL(`${variant.slug}.png`, OUTPUT_DIR).pathname]);
@@ -390,7 +413,7 @@ try {
     }
     const gifPath = new URL(`${variant.slug}.gif`, OUTPUT_DIR).pathname;
     const args = [];
-    const delays = [150, 175, 175, 190, 230];
+    const delays = [150, 175, 175, 190, 230, 260];
     framePaths.forEach((frame, index) => args.push("-delay", String(delays[index]), frame));
     args.push("-loop", "0", "-layers", "Optimize", "-colors", "96", "-dither", "FloydSteinberg", gifPath);
     execFileSync("magick", args);

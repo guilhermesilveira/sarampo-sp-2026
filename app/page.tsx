@@ -48,7 +48,7 @@ const sources = [
   },
   {
     agency: "Ministério da Saúde",
-    date: "base contínua",
+    date: "base contínua · consultada 11 ago 2026",
     title: "Situação epidemiológica do sarampo",
     note: "Histórico nacional e arquivos de casos confirmados por unidade federativa.",
     href: "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/sarampo/situacao-epidemiologica/situacao-epidemiologica-do-sarampo/",
@@ -155,7 +155,7 @@ export default function Home() {
 
         <div className="data-caution">
           <strong>Por que aparecem 23, 17 e 13?</strong>
-          <p>São territórios e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil naquele retrato e 14 em acompanhamento em São Paulo. O balanço estadual mais recente informa 23 casos confirmados em São Paulo em 7/8; a série municipal ainda registra 13 residentes da capital no corte de 3/8. Na revisão de 7/8, não foi localizada publicação nacional posterior que consolide o total do Brasil. Por isso, não misturamos cortes nem inferimos um novo total nacional.</p>
+          <p>São territórios e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil naquele retrato e 14 em acompanhamento em São Paulo. O balanço estadual mais recente informa 23 casos confirmados em São Paulo em 7/8; a série municipal ainda registra 13 residentes da capital no corte de 3/8. Na revisão de 11/8, não foi localizada confirmação posterior aos 23 casos nem publicação nacional posterior que consolide o total do Brasil. Por isso, não misturamos cortes nem inferimos um novo total nacional.</p>
         </div>
       </section>
 
@@ -348,7 +348,7 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>imunidade<br />em números</span>
         </div>
-        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 7 de agosto de 2026</p>
+        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 11 de agosto de 2026</p>
         <div className="footer-actions">
           <a className="button secondary footer-contact" href="mailto:contato@matesia.com.br">Contato · contato@matesia.com.br</a>
           <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>
