@@ -1,0 +1,12 @@
+IA não é chat.
+
+Chat é só uma das interfaces. Para mim, IA fica mais interessante quando vira matéria de criação: quando ajuda a investigar um problema, cruzar fontes, explicitar hipóteses, construir um modelo e transformar números em algo que outras pessoas conseguem enxergar.
+
+Neste estudo, parti de dados públicos sobre o sarampo em São Paulo e construí um simulador para explorar o efeito possível de uma campanha de vacinação. O carrossel mostra o contraste calculado entre cenários de adesão.
+
+Não é uma previsão oficial nem orientação médica. É uma ferramenta aberta para pensar, testar premissas e voltar às fontes.
+
+Veja o modelo, as premissas e as fontes:
+vacina.matesia.com.br
+
+#InteligenciaArtificial #IACriativa #SaudePublica #Sarampo #Vacinacao #DadosAbertos

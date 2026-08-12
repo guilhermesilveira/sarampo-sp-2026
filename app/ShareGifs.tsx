@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SHARE_CAPTIONS } from "./share-copy";
 
 const shareAssets = [
   {
@@ -40,7 +41,7 @@ const shareAssets = [
     slug: "criando-com-ia",
     number: "06",
     name: "Criando com IA",
-    description: "Carta final da série: IA para investigar, modelar e comunicar — com dados e fontes abertas.",
+    description: "Segunda lâmina da série: Sarampo 2026 em destaque e IA para investigar, modelar e comunicar.",
     format: "png",
   },
 ];
@@ -52,7 +53,7 @@ export function ShareGifs() {
         <div className="section-kicker light">05 · Para compartilhar</div>
         <div className="section-heading-row light-heading">
           <h2 id="share-title">Escolha o ritmo.<br /><em>Leve a conta.</em></h2>
-          <p>Quatro GIFs e duas cartas sobre criação com IA. Todos são quadrados, usam os mesmos números do simulador e levam o endereço das fontes na própria imagem.</p>
+          <p>Quatro carrosséis e duas lâminas sobre criação com IA. Todos são quadrados, usam os mesmos números do simulador e levam o endereço das fontes na própria imagem.</p>
         </div>
 
         <div className="share-grid">
@@ -85,7 +86,28 @@ export function ShareGifs() {
           ))}
         </div>
 
-        <p className="share-note">Cada carrossel agora tem sete imagens: cinco quadros do modelo, a lâmina “IA não é chat” e, na sequência, a explicação “Criando com IA”. Os resultados são cenários de 12 meses do modelo SIR homogêneo para a população combinada de São Paulo, Guarulhos e São Bernardo do Campo. Eles não são previsão oficial nem orientação médica.</p>
+        <p className="share-note">Cada carrossel agora abre com “IA não é chat” e “Criando com IA · Sarampo 2026”; depois vêm os cinco quadros do estudo. Os resultados são cenários de 12 meses do modelo SIR homogêneo para a população combinada de São Paulo, Guarulhos e São Bernardo do Campo. Eles não são previsão oficial nem orientação médica.</p>
+
+        <div className="caption-heading">
+          <span>Legendas prontas</span>
+          <h3>Um texto para cada carrossel.</h3>
+          <p>As quatro versões partem da mesma ideia — IA como criação — e desenvolvem um ângulo próprio para cada visualização.</p>
+        </div>
+        <div className="caption-grid">
+          {SHARE_CAPTIONS.map((caption, index) => (
+            <details className="caption-card" key={caption.slug}>
+              <summary>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{caption.name}</strong>
+                <i aria-hidden="true">+</i>
+              </summary>
+              <div className="caption-copy">{caption.text}</div>
+              <a href={`/share/legendas/${caption.slug}.txt`} download={`${caption.slug}-legenda.txt`}>
+                Baixar legenda <span aria-hidden="true">↓</span>
+              </a>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

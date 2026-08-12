@@ -188,6 +188,21 @@ h1 em, .sources-section h2 em { font-family: Georgia, "Times New Roman", serif; 
 .share-source:hover { color: var(--white); border-color: var(--white); }
 .share-download span, .share-source span { font-size: 19px; }
 .share-note { margin: 24px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(255,255,255,.2); color: #9fb2ad; font-size: 10px; line-height: 1.6; }
+.caption-heading { max-width: 700px; margin: 64px 0 22px; }
+.caption-heading > span { color: #f28b78; font-family: var(--font-geist-mono), monospace; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.caption-heading h3 { margin: 12px 0 10px; font-size: 30px; letter-spacing: -.035em; }
+.caption-heading p { margin: 0; color: #b8c5c1; font-size: 13px; line-height: 1.6; }
+.caption-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.caption-card { border: 1px solid rgba(255,255,255,.2); background: #203936; }
+.caption-card summary { min-height: 70px; padding: 0 20px; display: grid; grid-template-columns: 34px 1fr 20px; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.caption-card summary::-webkit-details-marker { display: none; }
+.caption-card summary > span { color: #f28b78; font-family: var(--font-geist-mono), monospace; font-size: 10px; }
+.caption-card summary strong { font-size: 16px; }
+.caption-card summary i { color: #b8c5c1; font-size: 22px; font-style: normal; transition: transform .15s ease; }
+.caption-card[open] summary i { transform: rotate(45deg); }
+.caption-copy { margin: 0 20px; padding: 20px 0; border-top: 1px solid rgba(255,255,255,.15); color: #d6dfdc; font-size: 12px; line-height: 1.65; white-space: pre-line; }
+.caption-card > a { min-height: 48px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.15); color: var(--white); text-decoration: none; font-size: 12px; font-weight: 750; }
+.caption-card > a:hover { background: var(--coral); }
 
 .sources-section { background: var(--cream); }
 .source-list { border-top: 1px solid var(--ink); }
@@ -268,7 +283,7 @@ footer p { margin: 0; color: #61716e; font-size: 10px; line-height: 1.6; text-tr
   .section-shell { padding: 76px 20px; }
   .section-heading-row { grid-template-columns: 1fr; gap: 25px; margin: 35px 0 42px; }
   .section-heading-row h2 { font-size: 48px; }
-  .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance, .assumption-grid, .share-grid { grid-template-columns: 1fr; }
+  .metric-grid, .explorer, .impact-layout, .meaning-grid, .method-grid, .map-method, .coverage-discrepancy, .official-guidance, .assumption-grid, .share-grid, .caption-grid { grid-template-columns: 1fr; }
   .explorer, .controls, .results, .formula-card { width: 100%; max-width: 100%; }
   .map-method > div + div { border-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
   .metric-card { min-height: 250px; }

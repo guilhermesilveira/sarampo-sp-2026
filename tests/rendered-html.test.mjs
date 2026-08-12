@@ -46,13 +46,17 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /100% representa o limite conservador/);
   assert.match(html, /wwwnc\.cdc\.gov\/eid\/article\/30\/9\/24-0150_article/);
   assert.match(html, /Mapa de São Paulo, Guarulhos e São Bernardo do Campo/);
-  assert.match(html, /Quatro GIFs e duas cartas sobre criação com IA/);
+  assert.match(html, /Quatro carrosséis e duas lâminas sobre criação com IA/);
   assert.match(html, /href="\/share\/impacto-direto\.gif"/);
   assert.match(html, /href="\/share\/mapa-vivo\.gif"/);
   assert.match(html, /href="\/share\/lado-a-lado\.gif"/);
   assert.match(html, /href="\/share\/cem-pessoas\.gif"/);
   assert.match(html, /href="\/share\/ia-nao-e-chat\.png"/);
   assert.match(html, /href="\/share\/criando-com-ia\.png"/);
+  assert.match(html, /Legendas prontas/);
+  assert.match(html, /Um texto para cada carrossel/);
+  assert.match(html, /href="\/share\/legendas\/impacto-direto\.txt"/);
+  assert.match(html, /IA não é chat\. Também pode ser mapa, modelo e hipótese visível/);
   assert.match(html, /og-share\.png/);
   assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
   assert.match(html, /Contato · contato@matesia\.com\.br/);
@@ -147,5 +151,24 @@ test("ships every GIF frame as a seven-image square carousel", async () => {
       assert.equal(buffer.readUInt32BE(20), 720);
       assert.ok(metadata.size < 2_000_000, `${slug}/${filename} should stay below 2 MB`);
     }
+
+    const [firstFrame, secondFrame, aiCard, creativeCard] = await Promise.all([
+      readFile(new URL(`../public/share/carrossel/${slug}/01.png`, import.meta.url)),
+      readFile(new URL(`../public/share/carrossel/${slug}/02.png`, import.meta.url)),
+      readFile(new URL("../public/share/ia-nao-e-chat.png", import.meta.url)),
+      readFile(new URL("../public/share/criando-com-ia.png", import.meta.url)),
+    ]);
+    assert.deepEqual(firstFrame, aiCard, `${slug} should open with IA não é chat`);
+    assert.deepEqual(secondFrame, creativeCard, `${slug} should continue with Criando com IA`);
+  }
+});
+
+test("ships one tailored caption for every carousel", async () => {
+  const slugs = ["impacto-direto", "mapa-vivo", "lado-a-lado", "cem-pessoas"];
+  for (const slug of slugs) {
+    const caption = await readFile(new URL(`../public/share/legendas/${slug}.txt`, import.meta.url), "utf8");
+    assert.match(caption, /IA não é chat/);
+    assert.match(caption, /vacina\.matesia\.com\.br/);
+    assert.ok(caption.length > 500, `${slug} should have a developed caption`);
   }
 });

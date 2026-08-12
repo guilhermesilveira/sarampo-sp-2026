@@ -1,0 +1,12 @@
+IA não é chat. É também uma forma de criar comparações que antes ficavam escondidas numa planilha.
+
+Neste estudo, a IA ajudou a transformar dados públicos, hipóteses epidemiológicas e um modelo matemático em uma experiência visual: dois cenários lado a lado, com as mesmas premissas e uma variável que pode ser alterada.
+
+O valor não está em receber uma resposta pronta. Está em construir algo que torne a diferença observável — e que deixe claro de onde vieram os números, quais escolhas foram feitas e onde o modelo pode ser questionado.
+
+Os resultados são cenários calculados, não previsão oficial nem orientação médica.
+
+Veja o simulador, mude a adesão e confira as fontes:
+vacina.matesia.com.br
+
+#InteligenciaArtificial #IACriativa #Modelagem #Sarampo #Vacinacao #DadosAbertos

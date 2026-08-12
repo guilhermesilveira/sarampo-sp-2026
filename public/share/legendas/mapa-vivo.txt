@@ -1,0 +1,14 @@
+IA não é chat. Também pode ser mapa, modelo e hipótese visível.
+
+Eu queria entender o que uma porcentagem da população significa sem reduzir centenas de milhares de pessoas a meia dúzia de pontos. Então usei IA para construir uma representação em 100 mil células: a soma das intensidades preserva a proporção de cada cenário e a distribuição forma manchas.
+
+O vermelho mostra intensidade calculada — não a localização real dos casos.
+
+Esse é o tipo de criação com IA que me interessa: não pedir uma resposta pronta, mas construir um instrumento que permita enxergar melhor, questionar o resultado e refazer a pergunta.
+
+O modelo é independente, não é previsão oficial nem orientação médica.
+
+Explore as premissas e confira as fontes:
+vacina.matesia.com.br
+
+#InteligenciaArtificial #IACriativa #VisualizacaoDeDados #Sarampo #Vacinacao #SaudePublica

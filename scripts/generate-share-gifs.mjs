@@ -8,10 +8,12 @@ import {
   effectiveImmunityPercent,
   simulateTwelveMonths,
 } from "../app/measles-model.ts";
+import { SHARE_CAPTIONS } from "../app/share-copy.ts";
 
 const SIZE = 720;
 const OUTPUT_DIR = new URL("../public/share/", import.meta.url);
 const CAROUSEL_DIR = new URL("../public/share/carrossel/", import.meta.url);
+const CAPTION_DIR = new URL("../public/share/legendas/", import.meta.url);
 const TEMP_DIR = mkdtempSync(join(tmpdir(), "sarampo-share-gifs-"));
 const geometry = JSON.parse(readFileSync(new URL("../app/data/campaign-municipalities.json", import.meta.url), "utf8"));
 const mapObject = {
@@ -279,44 +281,45 @@ function legend({ x, y, leftColor, leftText, rightColor, rightText, dark = false
     <circle cx="${x + 170}" cy="${y}" r="6" fill="${rightColor}"/><text x="${x + 183}" y="${y + 4}" fill="${color}" font-family="Helvetica" font-size="12" font-weight="700">${xml(rightText)}</text>`;
 }
 
-function aiIsNotChatScene(index = 5) {
+function aiIsNotChatScene(index = 0) {
   return shell(`${textLines(["IA NÃO", "É CHAT."], { x: 48, y: 198, size: 98, color: palette.white, leading: .9 })}
     <line x1="52" y1="410" x2="470" y2="410" stroke="${palette.coral}" stroke-width="10"/>
     ${textLines(["É muito maior."], { x: 50, y: 472, size: 32, color: "#9fd2bd", weight: 600 })}
-    ${textLines(["DESLIZE →"], { x: 50, y: 565, size: 15, color: "#d9e5e1", weight: 800 })}`, { background: palette.ink, dark: true, index, extra: `<circle cx="630" cy="150" r="145" fill="${palette.coral}" opacity=".11"/><circle cx="610" cy="475" r="86" fill="${palette.green}" opacity=".16"/>` });
+    <rect x="48" y="524" width="246" height="49" rx="25" fill="${palette.coral}"/>
+    ${textLines(["DESLIZE PARA VER →"], { x: 72, y: 555, size: 16, color: palette.white, weight: 800 })}`, { background: palette.ink, dark: true, index, extra: `<circle cx="630" cy="150" r="145" fill="${palette.coral}" opacity=".11"/><circle cx="610" cy="475" r="86" fill="${palette.green}" opacity=".16"/>` });
 }
 
-function creativeAiScene(index = 6) {
+function creativeAiScene(index = 1) {
   const nodes = [
     [505, 190, 19], [586, 232, 13], [632, 316, 24], [552, 354, 17],
     [464, 305, 11], [594, 430, 15], [486, 455, 21], [645, 500, 10],
   ];
   const links = [[0, 1], [0, 4], [1, 2], [2, 3], [2, 5], [3, 4], [3, 5], [4, 6], [5, 6], [5, 7]];
   const network = `<g opacity=".92">${links.map(([from, to]) => `<line x1="${nodes[from][0]}" y1="${nodes[from][1]}" x2="${nodes[to][0]}" y2="${nodes[to][1]}" stroke="#9fd2bd" stroke-width="2" stroke-opacity=".55"/>`).join("")}${nodes.map(([x, y, radius], nodeIndex) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="${nodeIndex % 3 === 0 ? palette.coral : "#9fd2bd"}"/>`).join("")}</g>`;
-  return shell(`${textLines(["CRIANDO", "COM IA"], { x: 48, y: 150, size: 64, color: palette.white, leading: .95 })}
-    ${textLines(["Dados públicos → modelo transparente", "→ imagens para entender por que", "a vacina contra o sarampo importa."], { x: 50, y: 315, size: 22, color: "#d9e5e1", weight: 500, leading: 1.28 })}
+  return shell(`${textLines(["CRIANDO COM IA"], { x: 48, y: 138, size: 42, color: "#9fd2bd", leading: .95 })}
+    ${textLines(["SARAMPO", "2026"], { x: 48, y: 235, size: 77, color: palette.white, leading: .9 })}
     ${network}
-    <rect x="48" y="475" width="624" height="112" rx="4" fill="${palette.coral}"/>
-    ${textLines(["IA ajuda a investigar e comunicar."], { x: 72, y: 507, size: 18, color: palette.white, weight: 800 })}
-    ${textLines(["As fontes continuam abertas para você conferir."], { x: 72, y: 533, size: 14, color: "#ffe4de", weight: 500 })}
-    ${textLines(["vacina.matesia.com.br"], { x: 72, y: 566, size: 22, color: palette.white, weight: 800 })}`, { background: palette.ink, dark: true, index, extra: `<circle cx="620" cy="120" r="126" fill="${palette.green}" opacity=".12"/>` });
+    <rect x="48" y="455" width="624" height="130" rx="4" fill="${palette.coral}"/>
+    ${textLines(["IA ajuda a investigar,", "modelar e comunicar."], { x: 72, y: 492, size: 22, color: palette.white, weight: 800, leading: 1.12 })}
+    ${textLines(["CONTINUE DESLIZANDO →"], { x: 72, y: 560, size: 15, color: "#ffe4de", weight: 800 })}`, { background: palette.ink, dark: true, index, extra: `<circle cx="620" cy="120" r="126" fill="${palette.green}" opacity=".12"/>` });
 }
 
 function impactScene(index) {
-  if (index === 5) return aiIsNotChatScene(index);
-  if (index === 6) return creativeAiScene(index);
-  if (index === 0) return shell(`${textLines(["O sarampo", "não espera."], { x: 48, y: 175, size: 72 })}
+  if (index === 0) return aiIsNotChatScene(index);
+  if (index === 1) return creativeAiScene(index);
+  const modelIndex = index - 2;
+  if (modelIndex === 0) return shell(`${textLines(["O sarampo", "não espera."], { x: 48, y: 175, size: 72 })}
     ${textLines(["Mas a transmissão muda", "quando a imunidade muda."], { x: 50, y: 355, size: 28, weight: 400, leading: 1.2 })}
     <circle cx="590" cy="266" r="94" fill="none" stroke="${palette.mint}" stroke-width="42"/><circle cx="590" cy="266" r="31" fill="${palette.coral}"/>`, { index });
-  if (index === 1) return shell(`${textLines(["Se ninguém tomar", "a nova dose"], { x: 48, y: 145, size: 41 })}
+  if (modelIndex === 1) return shell(`${textLines(["Se ninguém tomar", "a nova dose"], { x: 48, y: 145, size: 41 })}
     ${textLines([facts.noDoseCases], { x: 48, y: 330, size: 92, color: palette.coralDark })}
     ${textLines(["infecções* em 12 meses"], { x: 52, y: 365, size: 19, weight: 600 })}
     ${mapGraphic({ x: 365, y: 125, width: 315, height: 390, infectedPercent: facts.noDosePercent, seed: 21 })}`, { index });
-  if (index === 2) return shell(`${textLines(["Se metade", "participar"], { x: 48, y: 145, size: 48 })}
+  if (modelIndex === 2) return shell(`${textLines(["Se metade", "participar"], { x: 48, y: 145, size: 48 })}
     ${textLines([facts.halfDoseCases], { x: 48, y: 330, size: 105, color: palette.green })}
     ${textLines(["infecções* em 12 meses"], { x: 52, y: 367, size: 19, weight: 600 })}
     ${mapGraphic({ x: 365, y: 125, width: 315, height: 390, infectedPercent: facts.halfDosePercent, seed: 22 })}`, { index });
-  if (index === 3) return shell(`${textLines(["Para chegar a 95%", "de imunidade efetiva"], { x: 48, y: 135, size: 38 })}
+  if (modelIndex === 3) return shell(`${textLines(["Para chegar a 95%", "de imunidade efetiva"], { x: 48, y: 135, size: 38 })}
     ${textLines([`≈${facts.uptakeFor95}%`], { x: 395, y: 365, size: 112, color: palette.coralDark })}
     ${textLines(["precisam participar", "da nova dose*"], { x: 400, y: 405, size: 19, weight: 600, leading: 1.2 })}
     ${twoColorDots({ x: 62, y: 232, active: facts.uptakeFor95, activeColor: palette.green, inactiveColor: palette.coral, id: "impact-target" })}
@@ -328,9 +331,10 @@ function impactScene(index) {
 }
 
 function mapScene(index) {
-  if (index === 5) return aiIsNotChatScene(index);
-  if (index === 6) return creativeAiScene(index);
-  if (index === 3) return shell(`${textLines(["A diferença no modelo:"], { x: 48, y: 132, size: 36, color: palette.white })}
+  if (index === 0) return aiIsNotChatScene(index);
+  if (index === 1) return creativeAiScene(index);
+  const modelIndex = index - 2;
+  if (modelIndex === 3) return shell(`${textLines(["A diferença no modelo:"], { x: 48, y: 132, size: 36, color: palette.white })}
     ${textLines([facts.avoidedCases], { x: 48, y: 255, size: 98, color: palette.coral })}
     ${textLines(["infecções a menos em 12 meses*"], { x: 52, y: 292, size: 22, color: palette.white, weight: 600 })}
     <text x="184" y="344" text-anchor="middle" fill="#ff8c78" font-family="Helvetica" font-size="14" font-weight="800">0% DE ADESÃO</text>
@@ -339,24 +343,25 @@ function mapScene(index) {
     ${mapGraphic({ x: 418, y: 355, width: 236, height: 225, infectedPercent: facts.halfDosePercent, dark: true, seed: 44 })}
     <path d="M325 465h58m-15-15 15 15-15 15" fill="none" stroke="${palette.white}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`, { background: palette.ink, dark: true, index });
 
-  const title = ["Isto não são", "0% de adesão", "50% de adesão", "", "Mude a adesão."][index];
-  const subtitle = ["alguns pontos.", `${facts.noDoseCases} infecções*`, `${facts.halfDoseCases} infecções*`, "", "Veja a área mudar."][index];
-  const infected = index <= 1 ? facts.noDosePercent : facts.halfDosePercent;
-  const fieldSeed = index <= 1 ? 30 : 32;
-  return shell(`${textLines([title], { x: 48, y: 128, size: index === 0 ? 45 : 38, color: palette.white })}
-    ${textLines([subtitle], { x: 48, y: 175, size: index === 0 ? 32 : 25, color: index === 2 ? "#9fd2bd" : "#ff8c78", weight: 700 })}
+  const title = ["Isto não são", "0% de adesão", "50% de adesão", "", "Mude a adesão."][modelIndex];
+  const subtitle = ["alguns pontos.", `${facts.noDoseCases} infecções*`, `${facts.halfDoseCases} infecções*`, "", "Veja a área mudar."][modelIndex];
+  const infected = modelIndex <= 1 ? facts.noDosePercent : facts.halfDosePercent;
+  const fieldSeed = modelIndex <= 1 ? 30 : 32;
+  return shell(`${textLines([title], { x: 48, y: 128, size: modelIndex === 0 ? 45 : 38, color: palette.white })}
+    ${textLines([subtitle], { x: 48, y: 175, size: modelIndex === 0 ? 32 : 25, color: modelIndex === 2 ? "#9fd2bd" : "#ff8c78", weight: 700 })}
     ${mapGraphic({ x: 58, y: 194, width: 604, height: 376, infectedPercent: infected, dark: true, seed: fieldSeed })}
     <text x="48" y="595" fill="#9fb2ad" font-family="Helvetica" font-size="12">A área vermelha representa a proporção infectada; não a localização dos casos.</text>
-    ${index === 4 ? `<rect x="154" y="510" width="412" height="49" rx="24" fill="${palette.coral}"/><text x="360" y="541" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="19" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index, extra: `<circle cx="660" cy="52" r="85" fill="${palette.coral}" opacity=".08"/>` });
+    ${modelIndex === 4 ? `<rect x="154" y="510" width="412" height="49" rx="24" fill="${palette.coral}"/><text x="360" y="541" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="19" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index, extra: `<circle cx="660" cy="52" r="85" fill="${palette.coral}" opacity=".08"/>` });
 }
 
 function compareScene(index) {
-  if (index === 5) return aiIsNotChatScene(index);
-  if (index === 6) return creativeAiScene(index);
-  const leftAlpha = index >= 1 ? 1 : .22;
-  const rightAlpha = index >= 2 ? 1 : .22;
-  const headline = index === 0 ? ["A mesma região.", "Dois caminhos."] : index === 3 ? ["95% de imunidade?", `≈${facts.uptakeFor95}% participam*`] : index === 4 ? ["A diferença", "começa em cada dose."] : ["O contraste", "é do tamanho da adesão."];
-  return shell(`${textLines(headline, { x: 48, y: 125, size: index === 3 ? 40 : 45 })}
+  if (index === 0) return aiIsNotChatScene(index);
+  if (index === 1) return creativeAiScene(index);
+  const modelIndex = index - 2;
+  const leftAlpha = modelIndex >= 1 ? 1 : .22;
+  const rightAlpha = modelIndex >= 2 ? 1 : .22;
+  const headline = modelIndex === 0 ? ["A mesma região.", "Dois caminhos."] : modelIndex === 3 ? ["95% de imunidade?", `≈${facts.uptakeFor95}% participam*`] : modelIndex === 4 ? ["A diferença", "começa em cada dose."] : ["O contraste", "é do tamanho da adesão."];
+  return shell(`${textLines(headline, { x: 48, y: 125, size: modelIndex === 3 ? 40 : 45 })}
     <g opacity="${leftAlpha}"><rect x="48" y="240" width="298" height="305" rx="4" fill="${palette.pale}"/>
       <text x="72" y="276" fill="${palette.coralDark}" font-family="Helvetica" font-size="16" font-weight="700">0% DE ADESÃO</text>
       <text x="72" y="360" fill="${palette.coralDark}" font-family="Helvetica" font-size="54" font-weight="700">${facts.noDoseCases}</text>
@@ -367,41 +372,46 @@ function compareScene(index) {
       <text x="398" y="360" fill="#9fd2bd" font-family="Helvetica" font-size="70" font-weight="700">${facts.halfDoseCases}</text>
       <text x="398" y="390" fill="${palette.white}" font-family="Helvetica" font-size="15">infecções* em 12 meses</text>
       <circle cx="412" cy="455" r="8" fill="${palette.coral}"/></g>
-    ${index === 4 ? `<rect x="190" y="565" width="340" height="40" rx="20" fill="${palette.coral}"/><text x="360" y="591" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="16" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { index });
+    ${modelIndex === 4 ? `<rect x="190" y="565" width="340" height="40" rx="20" fill="${palette.coral}"/><text x="360" y="591" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="16" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { index });
 }
 
 function peopleScene(index) {
-  if (index === 5) return aiIsNotChatScene(index);
-  if (index === 6) return creativeAiScene(index);
+  if (index === 0) return aiIsNotChatScene(index);
+  if (index === 1) return creativeAiScene(index);
+  const modelIndex = index - 2;
   const titles = [
     ["Pense em", "100 pessoas."],
     ["Sem a nova dose:", `${facts.noDosePercent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} em 100 infectadas*`],
     ["Com metade:", "menos de 1 em 100*"],
     ["Para 95% de", "imunidade efetiva:"],
     [`≈${facts.uptakeFor95} em cada 100`, "participam*"],
-  ][index];
-  const showsParticipation = index >= 3;
-  const active = showsParticipation ? facts.uptakeFor95 : index === 2 ? facts.halfDosePercent : facts.noDosePercent;
+  ][modelIndex];
+  const showsParticipation = modelIndex >= 3;
+  const active = showsParticipation ? facts.uptakeFor95 : modelIndex === 2 ? facts.halfDosePercent : facts.noDosePercent;
   const activeColor = showsParticipation ? palette.green : palette.coral;
   const inactiveColor = showsParticipation ? palette.coral : palette.green;
-  return shell(`${textLines(titles, { x: 48, y: 125, size: index === 4 ? 46 : index === 1 ? 35 : 40, color: palette.white, leading: 1.05 })}
-    <g transform="translate(0 42)">${twoColorDots({ x: 218, y: 225, active, activeColor, inactiveColor, id: `people-${index}` })}</g>
+  return shell(`${textLines(titles, { x: 48, y: 125, size: modelIndex === 4 ? 46 : modelIndex === 1 ? 35 : 40, color: palette.white, leading: 1.05 })}
+    <g transform="translate(0 42)">${twoColorDots({ x: 218, y: 225, active, activeColor, inactiveColor, id: `people-${modelIndex}` })}</g>
     ${showsParticipation
-      ? legend({ x: 205, y: index === 4 ? 520 : 552, leftColor: palette.green, leftText: "PARTICIPAM", rightColor: palette.coral, rightText: "AINDA NÃO", dark: true })
+      ? legend({ x: 205, y: modelIndex === 4 ? 520 : 552, leftColor: palette.green, leftText: "PARTICIPAM", rightColor: palette.coral, rightText: "AINDA NÃO", dark: true })
       : legend({ x: 205, y: 552, leftColor: palette.coral, leftText: "INFECTADAS", rightColor: palette.green, rightText: "NÃO INFECTADAS", dark: true })}
-    ${index === 0 ? `<text x="360" y="594" text-anchor="middle" fill="#b9cbc5" font-family="Helvetica" font-size="16">As cores sempre vêm com legenda.</text>` : ""}
-    ${index === 4 ? `<rect x="188" y="554" width="344" height="45" rx="23" fill="${palette.coral}"/><text x="360" y="583" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="17" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index });
+    ${modelIndex === 0 ? `<text x="360" y="594" text-anchor="middle" fill="#b9cbc5" font-family="Helvetica" font-size="16">As cores sempre vêm com legenda.</text>` : ""}
+    ${modelIndex === 4 ? `<rect x="188" y="554" width="344" height="45" rx="23" fill="${palette.coral}"/><text x="360" y="583" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="17" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index });
 }
 
 const variants = [
-  { slug: "impacto-direto", scene: impactScene, poster: 0 },
-  { slug: "mapa-vivo", scene: mapScene, poster: 1 },
-  { slug: "lado-a-lado", scene: compareScene, poster: 2 },
-  { slug: "cem-pessoas", scene: peopleScene, poster: 4 },
+  { slug: "impacto-direto", scene: impactScene, poster: 2 },
+  { slug: "mapa-vivo", scene: mapScene, poster: 3 },
+  { slug: "lado-a-lado", scene: compareScene, poster: 4 },
+  { slug: "cem-pessoas", scene: peopleScene, poster: 6 },
 ];
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 mkdirSync(CAROUSEL_DIR, { recursive: true });
+mkdirSync(CAPTION_DIR, { recursive: true });
+for (const caption of SHARE_CAPTIONS) {
+  writeFileSync(new URL(`${caption.slug}.txt`, CAPTION_DIR), `${caption.text}\n`);
+}
 
 try {
   for (const variant of variants) {
@@ -414,10 +424,10 @@ try {
       writeFileSync(svgPath, variant.scene(index));
       execFileSync("rsvg-convert", ["-w", String(SIZE), "-h", String(SIZE), "-o", pngPath, svgPath]);
       copyFileSync(pngPath, new URL(`${String(index + 1).padStart(2, "0")}.png`, carouselVariantDir));
-      if (variant.slug === "impacto-direto" && index === 5) {
+      if (variant.slug === "impacto-direto" && index === 0) {
         copyFileSync(pngPath, new URL("ia-nao-e-chat.png", OUTPUT_DIR));
       }
-      if (variant.slug === "impacto-direto" && index === 6) {
+      if (variant.slug === "impacto-direto" && index === 1) {
         copyFileSync(pngPath, new URL("criando-com-ia.png", OUTPUT_DIR));
       }
       framePaths.push(pngPath);
@@ -427,7 +437,7 @@ try {
     }
     const gifPath = new URL(`${variant.slug}.gif`, OUTPUT_DIR).pathname;
     const args = [];
-    const delays = [150, 175, 175, 190, 230, 210, 270];
+    const delays = [220, 220, 150, 175, 175, 190, 230];
     framePaths.forEach((frame, index) => args.push("-delay", String(delays[index]), frame));
     args.push("-loop", "0", "-layers", "Optimize", "-colors", "96", "-dither", "FloydSteinberg", gifPath);
     execFileSync("magick", args);
