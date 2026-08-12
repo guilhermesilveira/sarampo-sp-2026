@@ -46,11 +46,12 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /100% representa o limite conservador/);
   assert.match(html, /wwwnc\.cdc\.gov\/eid\/article\/30\/9\/24-0150_article/);
   assert.match(html, /Mapa de São Paulo, Guarulhos e São Bernardo do Campo/);
-  assert.match(html, /Quatro GIFs e uma carta final sobre criação com IA/);
+  assert.match(html, /Quatro GIFs e duas cartas sobre criação com IA/);
   assert.match(html, /href="\/share\/impacto-direto\.gif"/);
   assert.match(html, /href="\/share\/mapa-vivo\.gif"/);
   assert.match(html, /href="\/share\/lado-a-lado\.gif"/);
   assert.match(html, /href="\/share\/cem-pessoas\.gif"/);
+  assert.match(html, /href="\/share\/ia-nao-e-chat\.png"/);
   assert.match(html, /href="\/share\/criando-com-ia\.png"/);
   assert.match(html, /og-share\.png/);
   assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
@@ -132,12 +133,12 @@ test("ships four square WhatsApp-ready GIFs", async () => {
   }
 });
 
-test("ships every GIF frame as a six-image square carousel", async () => {
+test("ships every GIF frame as a seven-image square carousel", async () => {
   const slugs = ["impacto-direto", "mapa-vivo", "lado-a-lado", "cem-pessoas"];
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
   for (const slug of slugs) {
-    for (let frame = 1; frame <= 6; frame += 1) {
+    for (let frame = 1; frame <= 7; frame += 1) {
       const filename = `${String(frame).padStart(2, "0")}.png`;
       const file = new URL(`../public/share/carrossel/${slug}/${filename}`, import.meta.url);
       const [buffer, metadata] = await Promise.all([readFile(file), stat(file)]);

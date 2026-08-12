@@ -135,7 +135,7 @@ function footnote({ dark = false } = {}) {
 }
 
 function progress(index, dark = false) {
-  return Array.from({ length: 6 }, (_, item) => `<rect x="${48 + item * 33}" y="620" width="25" height="4" rx="2" fill="${item === index ? palette.coral : dark ? "#526865" : "#d3ccc0"}"/>`).join("");
+  return Array.from({ length: 7 }, (_, item) => `<rect x="${48 + item * 33}" y="620" width="25" height="4" rx="2" fill="${item === index ? palette.coral : dark ? "#526865" : "#d3ccc0"}"/>`).join("");
 }
 
 function shell(content, { background = palette.paper, dark = false, index = 0, extra = "" } = {}) {
@@ -279,7 +279,14 @@ function legend({ x, y, leftColor, leftText, rightColor, rightText, dark = false
     <circle cx="${x + 170}" cy="${y}" r="6" fill="${rightColor}"/><text x="${x + 183}" y="${y + 4}" fill="${color}" font-family="Helvetica" font-size="12" font-weight="700">${xml(rightText)}</text>`;
 }
 
-function creativeAiScene(index = 5) {
+function aiIsNotChatScene(index = 5) {
+  return shell(`${textLines(["IA NÃO", "É CHAT."], { x: 48, y: 198, size: 98, color: palette.white, leading: .9 })}
+    <line x1="52" y1="410" x2="470" y2="410" stroke="${palette.coral}" stroke-width="10"/>
+    ${textLines(["É muito maior."], { x: 50, y: 472, size: 32, color: "#9fd2bd", weight: 600 })}
+    ${textLines(["DESLIZE →"], { x: 50, y: 565, size: 15, color: "#d9e5e1", weight: 800 })}`, { background: palette.ink, dark: true, index, extra: `<circle cx="630" cy="150" r="145" fill="${palette.coral}" opacity=".11"/><circle cx="610" cy="475" r="86" fill="${palette.green}" opacity=".16"/>` });
+}
+
+function creativeAiScene(index = 6) {
   const nodes = [
     [505, 190, 19], [586, 232, 13], [632, 316, 24], [552, 354, 17],
     [464, 305, 11], [594, 430, 15], [486, 455, 21], [645, 500, 10],
@@ -296,7 +303,8 @@ function creativeAiScene(index = 5) {
 }
 
 function impactScene(index) {
-  if (index === 5) return creativeAiScene(index);
+  if (index === 5) return aiIsNotChatScene(index);
+  if (index === 6) return creativeAiScene(index);
   if (index === 0) return shell(`${textLines(["O sarampo", "não espera."], { x: 48, y: 175, size: 72 })}
     ${textLines(["Mas a transmissão muda", "quando a imunidade muda."], { x: 50, y: 355, size: 28, weight: 400, leading: 1.2 })}
     <circle cx="590" cy="266" r="94" fill="none" stroke="${palette.mint}" stroke-width="42"/><circle cx="590" cy="266" r="31" fill="${palette.coral}"/>`, { index });
@@ -320,7 +328,8 @@ function impactScene(index) {
 }
 
 function mapScene(index) {
-  if (index === 5) return creativeAiScene(index);
+  if (index === 5) return aiIsNotChatScene(index);
+  if (index === 6) return creativeAiScene(index);
   if (index === 3) return shell(`${textLines(["A diferença no modelo:"], { x: 48, y: 132, size: 36, color: palette.white })}
     ${textLines([facts.avoidedCases], { x: 48, y: 255, size: 98, color: palette.coral })}
     ${textLines(["infecções a menos em 12 meses*"], { x: 52, y: 292, size: 22, color: palette.white, weight: 600 })}
@@ -342,7 +351,8 @@ function mapScene(index) {
 }
 
 function compareScene(index) {
-  if (index === 5) return creativeAiScene(index);
+  if (index === 5) return aiIsNotChatScene(index);
+  if (index === 6) return creativeAiScene(index);
   const leftAlpha = index >= 1 ? 1 : .22;
   const rightAlpha = index >= 2 ? 1 : .22;
   const headline = index === 0 ? ["A mesma região.", "Dois caminhos."] : index === 3 ? ["95% de imunidade?", `≈${facts.uptakeFor95}% participam*`] : index === 4 ? ["A diferença", "começa em cada dose."] : ["O contraste", "é do tamanho da adesão."];
@@ -361,7 +371,8 @@ function compareScene(index) {
 }
 
 function peopleScene(index) {
-  if (index === 5) return creativeAiScene(index);
+  if (index === 5) return aiIsNotChatScene(index);
+  if (index === 6) return creativeAiScene(index);
   const titles = [
     ["Pense em", "100 pessoas."],
     ["Sem a nova dose:", `${facts.noDosePercent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} em 100 infectadas*`],
@@ -397,13 +408,16 @@ try {
     const carouselVariantDir = new URL(`${variant.slug}/`, CAROUSEL_DIR);
     mkdirSync(carouselVariantDir, { recursive: true });
     const framePaths = [];
-    for (let index = 0; index < 6; index += 1) {
+    for (let index = 0; index < 7; index += 1) {
       const svgPath = join(TEMP_DIR, `${variant.slug}-${index}.svg`);
       const pngPath = join(TEMP_DIR, `${variant.slug}-${index}.png`);
       writeFileSync(svgPath, variant.scene(index));
       execFileSync("rsvg-convert", ["-w", String(SIZE), "-h", String(SIZE), "-o", pngPath, svgPath]);
       copyFileSync(pngPath, new URL(`${String(index + 1).padStart(2, "0")}.png`, carouselVariantDir));
       if (variant.slug === "impacto-direto" && index === 5) {
+        copyFileSync(pngPath, new URL("ia-nao-e-chat.png", OUTPUT_DIR));
+      }
+      if (variant.slug === "impacto-direto" && index === 6) {
         copyFileSync(pngPath, new URL("criando-com-ia.png", OUTPUT_DIR));
       }
       framePaths.push(pngPath);
@@ -413,7 +427,7 @@ try {
     }
     const gifPath = new URL(`${variant.slug}.gif`, OUTPUT_DIR).pathname;
     const args = [];
-    const delays = [150, 175, 175, 190, 230, 260];
+    const delays = [150, 175, 175, 190, 230, 210, 270];
     framePaths.forEach((frame, index) => args.push("-delay", String(delays[index]), frame));
     args.push("-loop", "0", "-layers", "Optimize", "-colors", "96", "-dither", "FloydSteinberg", gifPath);
     execFileSync("magick", args);

@@ -30,8 +30,15 @@ const shareAssets = [
     format: "gif",
   },
   {
-    slug: "criando-com-ia",
+    slug: "ia-nao-e-chat",
     number: "05",
+    name: "IA não é chat",
+    description: "Lâmina-manifesto que abre a virada para o processo criativo.",
+    format: "png",
+  },
+  {
+    slug: "criando-com-ia",
+    number: "06",
     name: "Criando com IA",
     description: "Carta final da série: IA para investigar, modelar e comunicar — com dados e fontes abertas.",
     format: "png",
@@ -45,7 +52,7 @@ export function ShareGifs() {
         <div className="section-kicker light">05 · Para compartilhar</div>
         <div className="section-heading-row light-heading">
           <h2 id="share-title">Escolha o ritmo.<br /><em>Leve a conta.</em></h2>
-          <p>Quatro GIFs e uma carta final sobre criação com IA. Todos são quadrados, usam os mesmos números do simulador e levam o endereço das fontes na própria imagem.</p>
+          <p>Quatro GIFs e duas cartas sobre criação com IA. Todos são quadrados, usam os mesmos números do simulador e levam o endereço das fontes na própria imagem.</p>
         </div>
 
         <div className="share-grid">
@@ -78,7 +85,7 @@ export function ShareGifs() {
           ))}
         </div>
 
-        <p className="share-note">Cada carrossel agora tem seis imagens: cinco quadros do modelo e a carta “Criando com IA”. Os resultados são cenários de 12 meses do modelo SIR homogêneo para a população combinada de São Paulo, Guarulhos e São Bernardo do Campo. Eles não são previsão oficial nem orientação médica.</p>
+        <p className="share-note">Cada carrossel agora tem sete imagens: cinco quadros do modelo, a lâmina “IA não é chat” e, na sequência, a explicação “Criando com IA”. Os resultados são cenários de 12 meses do modelo SIR homogêneo para a população combinada de São Paulo, Guarulhos e São Bernardo do Campo. Eles não são previsão oficial nem orientação médica.</p>
       </div>
     </section>
   );
