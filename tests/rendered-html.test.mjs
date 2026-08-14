@@ -61,11 +61,13 @@ test("server-renders the campaign projection without a login wall", async () => 
   assert.match(html, /href="mailto:contato@matesia\.com\.br"/);
   assert.match(html, /Contato · contato@matesia\.com\.br/);
   assert.match(html, /casos confirmados entre residentes da capital; nenhum óbito/);
-  assert.match(html, /não foi localizada confirmação posterior aos 23 casos/);
-  assert.match(html, /23 casos confirmados em São Paulo em 7\/8/);
-  assert.match(html, /2 importados · 21 relacionados à importação/);
+  assert.match(html, /O Brasil soma 24 casos confirmados em 2026/);
+  assert.match(html, /23 estão no estado de São Paulo/);
+  assert.match(html, /20 são de residentes do município de São Paulo/);
+  assert.match(html, /modelo continua partindo de 23 infecções iniciais/);
+  assert.match(html, /boletim-sarampo-n-7_se-32_2026-pdf/);
   assert.match(html, /painel-exantematicas/);
-  assert.match(html, /Última revisão: 11 de agosto de 2026/);
+  assert.match(html, /Última revisão: 14 de agosto de 2026/);
   assert.doesNotMatch(html, /entrar|login|sign in|codex-preview/i);
 });
 
@@ -170,5 +172,16 @@ test("ships one tailored caption for every carousel", async () => {
     assert.match(caption, /IA não é chat/);
     assert.match(caption, /vacina\.matesia\.com\.br/);
     assert.ok(caption.length > 500, `${slug} should have a developed caption`);
+  }
+});
+
+test("ships one Instagram-ready animated carousel card", async () => {
+  const slugs = ["impacto-direto", "mapa-vivo", "lado-a-lado", "cem-pessoas"];
+  for (const slug of slugs) {
+    const video = new URL(`../public/share/${slug}-animado.mp4`, import.meta.url);
+    const [metadata, header] = await Promise.all([stat(video), readFile(video)]);
+
+    assert.equal(header.subarray(4, 8).toString("ascii"), "ftyp");
+    assert.ok(metadata.size < 10_000_000, `${slug} animated card should stay below 10 MB`);
   }
 });

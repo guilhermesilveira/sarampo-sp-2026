@@ -27,10 +27,10 @@ const sources = [
   },
   {
     agency: "Prefeitura de São Paulo · COVISA",
-    date: "dados provisórios de 3 ago 2026",
-    title: "Série histórica municipal de casos e óbitos",
-    note: "Confirma 13 casos e nenhum óbito entre residentes da capital em 2026.",
-    href: "https://prefeitura.sp.gov.br/web/saude/w/vigilancia_em_saude/boletim_covisa/244604",
+    date: "13 ago 2026 · SE 32",
+    title: "Boletim epidemiológico de sarampo nº 7",
+    note: "Consolida 24 casos no Brasil, 23 no estado de São Paulo e 20 entre residentes da capital; nenhum óbito em 2026.",
+    href: "https://prefeitura.sp.gov.br/documents/d/saude/boletim-sarampo-n-7_se-32_2026-pdf",
   },
   {
     agency: "Ministério da Saúde",
@@ -133,29 +133,29 @@ export default function Home() {
 
         <div className="metric-grid">
           <article className="metric-card metric-dark">
-            <span className="metric-label">Base informada em 7/8</span>
+            <span className="metric-label">Boletim atualizado em 13/8</span>
             <strong>23</strong>
             <p>casos confirmados no estado de São Paulo</p>
-            <div className="metric-foot">2 importados · 21 relacionados à importação</div>
-            <a href={sources[1].href} target="_blank" rel="noreferrer">Balanço atribuído à SES-SP <ExternalArrow /></a>
+            <div className="metric-foot">total estadual mantido no novo corte oficial</div>
+            <a href={sources[2].href} target="_blank" rel="noreferrer">Abrir boletim oficial <ExternalArrow /></a>
           </article>
           <article className="metric-card">
-            <span className="metric-label">Nota atualizada em 30/7</span>
-            <strong>17</strong>
-            <p>casos confirmados no Brasil naquele retrato</p>
-            <a href={sources[0].href} target="_blank" rel="noreferrer">Abrir fonte oficial <ExternalArrow /></a>
+            <span className="metric-label">Boletim atualizado em 13/8</span>
+            <strong>24</strong>
+            <p>casos confirmados no Brasil em 2026</p>
+            <a href={sources[2].href} target="_blank" rel="noreferrer">Abrir boletim oficial <ExternalArrow /></a>
           </article>
           <article className="metric-card">
-            <span className="metric-label">Base municipal de 3/8</span>
-            <strong>13</strong>
+            <span className="metric-label">Boletim atualizado em 13/8</span>
+            <strong>20</strong>
             <p>casos confirmados entre residentes da capital; nenhum óbito</p>
-            <a href={sources[2].href} target="_blank" rel="noreferrer">Abrir série oficial da COVISA <ExternalArrow /></a>
+            <a href={sources[2].href} target="_blank" rel="noreferrer">Abrir boletim oficial da COVISA <ExternalArrow /></a>
           </article>
         </div>
 
         <div className="data-caution">
-          <strong>Por que aparecem 23, 17 e 13?</strong>
-          <p>São territórios e datas de corte diferentes. A nota do Ministério, atualizada em 30/7, registra 17 casos acumulados no Brasil naquele retrato e 14 em acompanhamento em São Paulo. O balanço estadual mais recente informa 23 casos confirmados em São Paulo em 7/8; a série municipal ainda registra 13 residentes da capital no corte de 3/8. Na revisão de 11/8, não foi localizada confirmação posterior aos 23 casos nem publicação nacional posterior que consolide o total do Brasil. Por isso, não misturamos cortes nem inferimos um novo total nacional.</p>
+          <strong>Por que aparecem 24, 23 e 20?</strong>
+          <p>São territórios diferentes no mesmo boletim de 13/8. O Brasil soma 24 casos confirmados em 2026; 23 estão no estado de São Paulo e 20 são de residentes do município de São Paulo. O total estadual não mudou desde o balanço de 7/8, então o modelo continua partindo de 23 infecções iniciais. Os números são preliminares e podem mudar com a investigação.</p>
         </div>
       </section>
 
@@ -348,7 +348,7 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true">i</span>
           <span>imunidade<br />em números</span>
         </div>
-        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 11 de agosto de 2026</p>
+        <p>Projeto independente · Dados públicos · Cálculos reproduzíveis<br />Última revisão: 14 de agosto de 2026</p>
         <div className="footer-actions">
           <a className="button secondary footer-contact" href="mailto:contato@matesia.com.br">Contato · contato@matesia.com.br</a>
           <a className="footer-top" href="#inicio">Voltar ao topo ↑</a>

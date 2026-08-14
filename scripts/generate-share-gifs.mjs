@@ -399,6 +399,117 @@ function peopleScene(index) {
     ${modelIndex === 4 ? `<rect x="188" y="554" width="344" height="45" rx="23" fill="${palette.coral}"/><text x="360" y="583" text-anchor="middle" fill="${palette.white}" font-family="Helvetica" font-size="17" font-weight="700">vacina.matesia.com.br</text>` : ""}`, { background: palette.ink, dark: true, index });
 }
 
+function animatedMapScene(progress) {
+  const uptake = progress * 50;
+  const scenario = simulateTwelveMonths(uptake);
+  const cases = scenario.projectedCases.toLocaleString("pt-BR");
+  const uptakeLabel = Math.round(uptake);
+  const valueColor = mixHex(palette.coral, "#9fd2bd", progress);
+  const trackWidth = 214;
+
+  return shell(`${textLines(["A adesão muda", "o mapa."], { x: 48, y: 122, size: 40, color: palette.white, leading: .96 })}
+    ${textLines([`${uptakeLabel}% DE ADESÃO`], { x: 48, y: 226, size: 17, color: "#9fd2bd", weight: 800 })}
+    ${textLines([cases], { x: 48, y: 300, size: cases.length > 6 ? 55 : 66, color: valueColor })}
+    ${textLines(["infecções* em 12 meses"], { x: 52, y: 329, size: 14, color: palette.white, weight: 600 })}
+    ${mapGraphic({ x: 286, y: 122, width: 382, height: 430, infectedPercent: scenario.infectedPercent, dark: true, seed: 58 })}
+    <rect x="48" y="404" width="${trackWidth}" height="8" rx="4" fill="#526865"/>
+    <rect x="48" y="404" width="${Math.max(8, trackWidth * progress).toFixed(1)}" height="8" rx="4" fill="${palette.coral}"/>
+    <circle cx="${(48 + trackWidth * progress).toFixed(1)}" cy="408" r="12" fill="${palette.white}" stroke="${palette.coral}" stroke-width="5"/>
+    <text x="48" y="438" fill="#9fb2ad" font-family="Helvetica" font-size="11" font-weight="700">0%</text>
+    <text x="262" y="438" text-anchor="end" fill="#9fb2ad" font-family="Helvetica" font-size="11" font-weight="700">50%</text>
+    <text x="48" y="565" fill="#9fb2ad" font-family="Helvetica" font-size="12">As manchas representam intensidade calculada; não a localização dos casos.</text>`, { background: palette.ink, dark: true, index: 3, extra: `<circle cx="660" cy="52" r="85" fill="${palette.coral}" opacity=".08"/>` });
+}
+
+function animatedImpactScene(progress) {
+  const uptake = progress * 50;
+  const scenario = simulateTwelveMonths(uptake);
+  const cases = scenario.projectedCases.toLocaleString("pt-BR");
+  const relativeImpact = scenario.projectedCases / noDose.projectedCases;
+  const impactRadius = 18 + 115 * Math.sqrt(relativeImpact);
+  const uptakeLabel = Math.round(uptake);
+
+  return shell(`${textLines(["A transmissão", "muda."], { x: 48, y: 135, size: 58, leading: .94 })}
+    ${textLines([cases], { x: 48, y: 325, size: cases.length > 6 ? 86 : 104, color: mixHex(palette.coralDark, palette.green, progress) })}
+    ${textLines(["infecções* em 12 meses"], { x: 52, y: 358, size: 17, weight: 700 })}
+    <circle cx="556" cy="292" r="133" fill="${palette.mint}" opacity=".72"/>
+    <circle cx="556" cy="292" r="${impactRadius.toFixed(1)}" fill="${palette.coral}"/>
+    <text x="556" y="500" text-anchor="middle" fill="${palette.ink}" font-family="Helvetica" font-size="15" font-weight="800">${uptakeLabel}% DE ADESÃO</text>
+    <rect x="356" y="526" width="270" height="8" rx="4" fill="#d3ccc0"/>
+    <rect x="356" y="526" width="${Math.max(8, 270 * progress).toFixed(1)}" height="8" rx="4" fill="${palette.coral}"/>
+    <circle cx="${(356 + 270 * progress).toFixed(1)}" cy="530" r="12" fill="${palette.white}" stroke="${palette.coral}" stroke-width="5"/>
+    ${textLines(["Quanto maior a adesão,", "menor o impacto calculado."], { x: 48, y: 475, size: 23, weight: 600, leading: 1.2 })}`, { index: 3 });
+}
+
+function animatedCompareScene(progress) {
+  const uptake = progress * 50;
+  const scenario = simulateTwelveMonths(uptake);
+  const currentCases = scenario.projectedCases.toLocaleString("pt-BR");
+  const avoided = (noDose.projectedCases - scenario.projectedCases).toLocaleString("pt-BR");
+  const uptakeLabel = Math.round(uptake);
+
+  return shell(`${textLines(["A mesma região.", "Dois caminhos."], { x: 48, y: 118, size: 42, leading: .96 })}
+    <rect x="48" y="230" width="298" height="270" rx="4" fill="${palette.pale}"/>
+    <text x="72" y="269" fill="${palette.coralDark}" font-family="Helvetica" font-size="16" font-weight="800">SEM NOVA DOSE</text>
+    <text x="72" y="359" fill="${palette.coralDark}" font-family="Helvetica" font-size="54" font-weight="800">${facts.noDoseCases}</text>
+    <text x="72" y="389" fill="${palette.ink}" font-family="Helvetica" font-size="14" font-weight="600">infecções* em 12 meses</text>
+    <rect x="374" y="230" width="298" height="270" rx="4" fill="${palette.ink}"/>
+    <text x="398" y="269" fill="#9fd2bd" font-family="Helvetica" font-size="16" font-weight="800">${uptakeLabel}% DE ADESÃO</text>
+    <text x="398" y="359" fill="#9fd2bd" font-family="Helvetica" font-size="${currentCases.length > 6 ? 54 : 66}" font-weight="800">${currentCases}</text>
+    <text x="398" y="389" fill="${palette.white}" font-family="Helvetica" font-size="14" font-weight="600">infecções* em 12 meses</text>
+    <rect x="398" y="435" width="240" height="7" rx="4" fill="#526865"/>
+    <rect x="398" y="435" width="${Math.max(7, 240 * progress).toFixed(1)}" height="7" rx="4" fill="${palette.coral}"/>
+    <rect x="48" y="528" width="624" height="70" rx="4" fill="${palette.coral}"/>
+    <text x="72" y="558" fill="#ffe4de" font-family="Helvetica" font-size="12" font-weight="800">DIFERENÇA CALCULADA</text>
+    <text x="72" y="584" fill="${palette.white}" font-family="Helvetica" font-size="24" font-weight="800">${avoided} infecções a menos*</text>`, { index: 3 });
+}
+
+function animatedPeopleScene(progress) {
+  const uptake = progress * 50;
+  const scenario = simulateTwelveMonths(uptake);
+  const infected = scenario.infectedPercent;
+  const infectedLabel = infected < .1 ? "menos de 0,1" : infected.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const uptakeLabel = Math.round(uptake);
+
+  return shell(`${textLines(["Em cada", "100 pessoas"], { x: 48, y: 116, size: 44, color: palette.white, leading: .92 })}
+    ${textLines([infectedLabel], { x: 475, y: 126, size: infected < .1 ? 32 : 60, color: palette.coral, weight: 800 })}
+    ${textLines(["infectadas*"], { x: 480, y: 158, size: 15, color: palette.white, weight: 700 })}
+    ${twoColorDots({ x: 224, y: 222, active: infected, activeColor: palette.coral, inactiveColor: palette.green, id: `animated-people-${Math.round(progress * 100)}` })}
+    ${legend({ x: 194, y: 504, leftColor: palette.coral, leftText: "INFECTADAS", rightColor: palette.green, rightText: "NÃO INFECTADAS", dark: true })}
+    <text x="48" y="556" fill="#9fd2bd" font-family="Helvetica" font-size="15" font-weight="800">${uptakeLabel}% DE ADESÃO</text>
+    <rect x="205" y="550" width="418" height="8" rx="4" fill="#526865"/>
+    <rect x="205" y="550" width="${Math.max(8, 418 * progress).toFixed(1)}" height="8" rx="4" fill="${palette.coral}"/>
+    <circle cx="${(205 + 418 * progress).toFixed(1)}" cy="554" r="12" fill="${palette.white}" stroke="${palette.coral}" stroke-width="5"/>`, { background: palette.ink, dark: true, index: 3, extra: `<circle cx="660" cy="52" r="85" fill="${palette.green}" opacity=".12"/>` });
+}
+
+function renderAnimatedVideo(slug, scene) {
+  const videoFrameDir = join(TEMP_DIR, `${slug}-video`);
+  mkdirSync(videoFrameDir, { recursive: true });
+  const uniqueFrames = Array.from({ length: 31 }, (_, index) => {
+    const framePath = join(videoFrameDir, `source-${String(index).padStart(2, "0")}.png`);
+    const svgPath = join(videoFrameDir, `source-${String(index).padStart(2, "0")}.svg`);
+    writeFileSync(svgPath, scene(index / 30));
+    execFileSync("rsvg-convert", ["-w", String(SIZE), "-h", String(SIZE), "-o", framePath, svgPath]);
+    return framePath;
+  });
+  const videoSequence = [
+    ...Array(15).fill(0),
+    ...Array.from({ length: 31 }, (_, index) => index),
+    ...Array(18).fill(30),
+    ...Array.from({ length: 30 }, (_, index) => 29 - index),
+    ...Array(12).fill(0),
+  ];
+  videoSequence.forEach((sourceIndex, frameIndex) => {
+    copyFileSync(uniqueFrames[sourceIndex], join(videoFrameDir, `frame-${String(frameIndex).padStart(3, "0")}.png`));
+  });
+  execFileSync("ffmpeg", [
+    "-y", "-hide_banner", "-loglevel", "error",
+    "-framerate", "15", "-i", join(videoFrameDir, "frame-%03d.png"),
+    "-r", "30", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+    "-movflags", "+faststart", "-pix_fmt", "yuv420p",
+    new URL(`${slug}-animado.mp4`, OUTPUT_DIR).pathname,
+  ]);
+}
+
 const variants = [
   { slug: "impacto-direto", scene: impactScene, poster: 2 },
   { slug: "mapa-vivo", scene: mapScene, poster: 3 },
@@ -441,7 +552,13 @@ try {
     framePaths.forEach((frame, index) => args.push("-delay", String(delays[index]), frame));
     args.push("-loop", "0", "-layers", "Optimize", "-colors", "96", "-dither", "FloydSteinberg", gifPath);
     execFileSync("magick", args);
+
   }
+
+  renderAnimatedVideo("impacto-direto", animatedImpactScene);
+  renderAnimatedVideo("mapa-vivo", animatedMapScene);
+  renderAnimatedVideo("lado-a-lado", animatedCompareScene);
+  renderAnimatedVideo("cem-pessoas", animatedPeopleScene);
 } finally {
   rmSync(TEMP_DIR, { recursive: true, force: true });
 }
